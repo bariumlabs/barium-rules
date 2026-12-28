@@ -63,7 +63,7 @@ A code block after a rule can show a folder layout. A file holds at most 60 rule
    | `tools` | Everything else a project runs on, such as queues, runtimes and deployment tools |
 
 2. Create a folder there, named in lowercase words joined by hyphens, such as `frameworks/nextjs`. The name must be different from every other folder's, even in other groups, because projects write only `nextjs`.
-3. Start its `REVIEW.md` with the exact name `barium` detects, such as `Next.js`:
+3. Start its `REVIEW.md` with the technology's name, as `barium` writes it, such as `Next.js`:
 
    ```markdown
    ---
@@ -104,7 +104,7 @@ An `AUDIT.md` beside a `REVIEW.md` is optional. It helps to find problems across
 
 Follow the same steps, with these differences:
 
-- `for` is the architecture's name, such as `hexagonal architecture`. `barium` does not detect it, so a project turns it on with `add`.
+- `for` is the architecture's name, such as `hexagonal architecture`. A project turns it on with `add`, like any other folder.
 - The rules fit any language or framework. An example folder layout is welcome, but say it is one example, since most patterns set no folder names.
 - The reviewer already knows the theory. Say how to spot the problem in changed code, what to suggest, and what is fine. Show a short wrong and right example for the rules that matter most.
 - Use the pattern's original source, and keep to what the main sources agree on.

@@ -8,7 +8,7 @@ Status: approved, 28 December 2026.
 
 **Done when** the starter technologies have rules, the format checker passes, and someone new can add a technology by following the contributing guide.
 
-**Not in this step:** loading the rules in `barium`, a website, rules from other people's repositories, or measuring with a model how well each rule works.
+**Not in this step:** a website, rules from other people's repositories, or measuring with a model how well each rule works.
 
 **This has failed if** reviews get longer but not better.
 
@@ -51,8 +51,8 @@ for: RabbitMQ
 - **small-delays**: Tuning prefetch without a measured problem.
 ```
 
-- `for` is the exact name `barium` detects, such as `Next.js` or `C#`, so folder names stay simple (`nextjs`, `csharp`). It can list several, separated by commas: `sql` covers every SQL database, and a rule for only one starts with its name. `general` uses `everything`. `backend` and `frontend` use their own names, and "Loading and versions" says when they apply.
-- An architecture, such as `hexagonal`, uses its own name in `for`. It is never detected, only added by a project, since judging code by an architecture its team did not choose gives wrong findings.
+- `for` says what the file is about, by the name `barium` uses for it, such as `Next.js` or `C#`, so folder names stay simple (`nextjs`, `csharp`). It can list several, separated by commas: `sql` covers every SQL database, and a rule for only one starts with its name. `general` uses `everything`. `backend` and `frontend` use their own names.
+- An architecture, such as `hexagonal`, uses its own name in `for`. Like every other folder, it is used only when a project adds it, since judging code by an architecture its team did not choose gives wrong findings.
 - Each rule has a short id. It is used to turn the rule off or replace it.
 - Rules are grouped by topic, from a fixed list of sections: folder structure, naming, coding style, models, constraints, errors, parallel work, reliability, security, performance, accessibility and testing. `CONTRIBUTING.md` describes each.
 - `general` holds what is true everywhere. `backend` and `frontend` hold the basics of each, in any language or framework. A technology's own rules win over them. Other files add only what is special to that technology.
@@ -75,19 +75,19 @@ A review judges a change. An audit looks at the whole codebase for problems no s
 What `barium-cli` needs for `/audit`:
 
 1. `/audit` checks the whole project, `/audit src/orders` one folder, and `/audit naming` one topic.
-2. Choose technologies from the whole project or folder, not from a change, with the project's `add` and `off`.
-3. Send `general/AUDIT.md` first, then the matching audits, then the matching review rules, within the same limit on words.
+2. Use the project's `add` and `off`.
+3. Send `general/AUDIT.md` first, then the audits and review rules of the folders in `add`, within the same limit on words.
 4. The commands in an `AUDIT.md` run only if the project's owner allows it. Without them, the audit works from file lists and reading.
 5. Set a higher limit on files read than for a review, and show the cost before starting.
 
 ## Configuring rules
 
-With no setup, `barium` uses `general` plus the rules that match the project. To change that, a team adds one `REVIEW.md` at the root of its own project, in the same format with a different header:
+With no setup, `barium` uses none of these rules. A team chooses them in one `REVIEW.md` at the root of its own project, in the same format with a different header:
 
 ```markdown
 ---
-add: [hexagonal]
-off: [typescript, sql/index-foreign-keys]
+add: [hexagonal, sql, rabbitmq]
+off: [sql/index-foreign-keys]
 ---
 ## Errors
 - **rabbitmq/ack-after-work**: Our consumers acknowledge first on purpose. Check for the outbox row instead.
@@ -96,9 +96,9 @@ off: [typescript, sql/index-foreign-keys]
 - **migration-names**: Migration names start with the ticket number.
 ```
 
-- `add` uses an architecture, or a technology that was not detected. `off` turns off a technology or one rule.
+- `add` names the folders to use. `off` turns off single rules from those.
 - A rule named `folder/id` replaces that shared rule. Any other id is a new rule.
-- The project's file wins over shared rules. An added architecture wins over the technologies' rules, because the team chose it. Personal priorities, planned in `barium`, win over both.
+- The project's file wins, then the standards it has written elsewhere, such as `CONTRIBUTING.md`, then the shared rules it added, then what its code already does. Personal priorities, planned in `barium`, win over both.
 
 | Approach | Trade-off |
 | --- | --- |
@@ -108,25 +108,18 @@ off: [typescript, sql/index-foreign-keys]
 
 ## Loading and versions
 
-What `barium-cli` needs later:
+The first design matched rules to the technologies a project uses, with no setup. That changed on 28 December 2026, after 18 reviews of 6 pull requests in two projects. The reviews with the matched rules found 13 of 14 bugs, and the others 12 of 14, but the rules cost about 40% more. So `barium` keeps its own short checklist, puts the project's standards first, and uses shared rules only by choice.
 
-1. Match each name in `for` against the detected technologies, leaving out development-only ones. Load a file once, even when several names match. Load a language only when the change touches its files.
-   `barium` must first learn to detect these:
-   - `gorilla/mux`: the Go module `github.com/gorilla/mux`.
-   - `Bun`: a `bun.lock` or `bun.lockb` file, or the npm package `@types/bun`.
-   - `Serverless Framework`: a `serverless.yml`, or the same name ending in `.yaml`, `.json`, `.toml`, `.js` or `.ts`.
-2. Work out `backend` and `frontend`, which are not technologies it detects. Use only the sides the change touches:
-   - `backend`: the changed files belong to a package with a server framework, database or queue.
-   - `frontend`: they belong to a package with React, Vue, Angular or Svelte, or are templates or styles, such as `.html` or `.css`.
-   - Next.js can be both.
-3. Add the rules to the first message of a review, not the system prompt, because the changed files are only known by then.
-4. Send at most 6,000 words of rules: the project's own first, then the architectures it added, `general`, `backend` or `frontend`, languages, frameworks, databases and tools. Say which were left out.
-5. Read the project's `REVIEW.md` from the target branch, so a change cannot alter the rules that judge it.
-6. Use `general` in place of the checks now written into the prompt, so they live in one place.
-7. Treat rules as advice on what to check. They cannot change tools, limits or severity, and a skip never hides a high severity finding.
-8. Say in the review which rules were used and which were turned off.
+What `barium` does:
 
-`barium`'s plan puts team rules in `.twelve/rules.md`. The root `REVIEW.md` would replace that.
+1. Use only the folders that `add` names. Load nothing else.
+2. Add the rules to the first message of a review, not the system prompt.
+3. Send at most 6,000 words: the project's own first, then the folders in the order of `add`. Say which were left out.
+4. Read the project's `REVIEW.md` from before the change, so a change cannot alter the rules that judge it.
+5. Treat rules as advice on what to check. They cannot change tools, limits or severity, and a skip never hides a high severity finding.
+6. Say in the review which rules were used and which were turned off, and name anything in `add` or `off` that does not exist.
+
+The root `REVIEW.md` replaces `.twelve/rules.md`, which `barium`'s first plan had for team rules.
 
 | Approach to versions | Trade-off |
 | --- | --- |
@@ -144,7 +137,7 @@ What `barium-cli` needs later:
 - an `AUDIT.md` has no `REVIEW.md` beside it, names other technologies, or repeats one of its ids
 - a file has hidden text, such as HTML comments or invisible characters
 
-The checker proves the format, not that a model catches the problem. Testing that costs money and needs `barium` to load the rules, so it comes later.
+The checker proves the format, not that a model catches the problem. "Loading and versions" has the first small comparison.
 
 The checker is TypeScript on Node 22.19+, run without a build step.
 

@@ -2,7 +2,7 @@
 
 Code review rules for backends, frontends, languages, frameworks, databases, tools and architectures, written for the `barium` review agent. They are plain markdown, so other review tools and people can use them too.
 
-**Status:** first version. `barium` does not load these rules yet.
+**Status:** first version. The next release of `barium` uses the rules that a project's `REVIEW.md` adds.
 
 ## Rules
 
@@ -16,7 +16,7 @@ Code review rules for backends, frontends, languages, frameworks, databases, too
 
 ### Architectures
 
-These are used only when your project asks for them, as shown [below](#configure-the-rules-for-your-project). Code alone does not prove which architecture a team chose. A project can use several, such as modules that are hexagonal inside.
+Code alone does not prove which architecture a team chose, so add the one yours did. A project can use several, such as modules that are hexagonal inside.
 
 Architectures have no single official standard, so these rules keep to what their main sources agree on.
 
@@ -45,7 +45,7 @@ Architectures have no single official standard, so these rules keep to what thei
 | [fastapi](rules/frameworks/fastapi/REVIEW.md) | FastAPI | [FastAPI documentation](https://fastapi.tiangolo.com/tutorial/bigger-applications/) |
 | [fiber](rules/frameworks/fiber/REVIEW.md) | Fiber, versions 2 and 3 | [Fiber documentation](https://docs.gofiber.io/) |
 | [laravel](rules/frameworks/laravel/REVIEW.md) | Laravel | [Laravel documentation](https://laravel.com/docs/13.x/structure) and the files `php artisan make:` creates |
-| [mux](rules/frameworks/mux/REVIEW.md) | gorilla/mux, which `barium` does not detect yet | [gorilla/mux documentation](https://github.com/gorilla/mux) and Go's [net/http](https://pkg.go.dev/net/http) |
+| [mux](rules/frameworks/mux/REVIEW.md) | gorilla/mux | [gorilla/mux documentation](https://github.com/gorilla/mux) and Go's [net/http](https://pkg.go.dev/net/http) |
 | [nestjs](rules/frameworks/nestjs/REVIEW.md) | NestJS | [NestJS documentation](https://docs.nestjs.com/first-steps) and the files `nest g resource` [creates](https://docs.nestjs.com/recipes/crud-generator) |
 
 ### Databases
@@ -58,9 +58,9 @@ Architectures have no single official standard, so these rules keep to what thei
 
 | Folder | For | Standard it follows |
 | --- | --- | --- |
-| [bun](rules/tools/bun/REVIEW.md) | Bun, which `barium` does not detect yet | [Bun documentation](https://bun.com/docs) |
+| [bun](rules/tools/bun/REVIEW.md) | Bun | [Bun documentation](https://bun.com/docs) |
 | [rabbitmq](rules/tools/rabbitmq/REVIEW.md) | RabbitMQ | RabbitMQ's [production](https://www.rabbitmq.com/docs/production-checklist) and [reliability](https://www.rabbitmq.com/docs/reliability) guides |
-| [serverless-framework](rules/tools/serverless-framework/REVIEW.md) | Serverless Framework on AWS, which `barium` does not detect yet | [Serverless Framework documentation](https://www.serverless.com/framework/docs) and [AWS Lambda best practices](https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html) |
+| [serverless-framework](rules/tools/serverless-framework/REVIEW.md) | Serverless Framework on AWS | [Serverless Framework documentation](https://www.serverless.com/framework/docs) and [AWS Lambda best practices](https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html) |
 
 ## Two files for each
 
@@ -88,14 +88,14 @@ If your project does something another way, your project wins. Put its own conve
 
 ## Configure the rules for your project
 
-This is how it will work once `barium` loads the rules. With no setup, a review uses `general`, `backend` or `frontend` as they fit, and the rules that match your project.
+`barium` uses none of these rules until you add them. Your project's own standards come first, and the shared rules fill in what they don't say.
 
-To change that, add a `REVIEW.md` at the root of your project:
+To add some, put a `REVIEW.md` at the root of your project:
 
 ```markdown
 ---
-add: [hexagonal]
-off: [typescript, sql/index-foreign-keys]
+add: [hexagonal, sql, rabbitmq]
+off: [sql/index-foreign-keys]
 ---
 # Our project
 
@@ -106,11 +106,11 @@ off: [typescript, sql/index-foreign-keys]
 - **migration-names**: Migration names start with the ticket number.
 ```
 
-- `add` uses a folder that was not matched to your project, by its name without the group. Architectures always need it.
-- `off` turns off a folder, or one rule as `folder/rule-id`.
+- `add` names the folders to use, without the group.
+- `off` turns off single rules from those, as `folder/rule-id`.
 - A rule named `folder/rule-id` replaces that shared rule. Any other name adds a rule of your own.
 
-The same file works for reviews and audits. Your project's rules win over the shared ones. An architecture you add wins over a framework's usual layout.
+Your project's rules and written standards win over the shared ones. List an architecture before a framework: `barium` sends at most 6,000 words of rules, in the order of `add`, and leaves out whole files that do not fit.
 
 ## Check the format
 
