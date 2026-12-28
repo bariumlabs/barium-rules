@@ -26,6 +26,9 @@ rules/
   django/       REVIEW.md
   php/          REVIEW.md
   laravel/      REVIEW.md
+  go/           REVIEW.md
+  fiber/        REVIEW.md
+  mux/          REVIEW.md
   postgresql/   REVIEW.md
   rabbitmq/     REVIEW.md
 src/            the format checker
@@ -95,7 +98,7 @@ off: [typescript, postgresql/index-foreign-keys]
 
 What `barium-cli` needs later:
 
-1. Match `applies_to` against the detected technologies, leaving out development-only ones. Load a language only when the change touches its files.
+1. Match `applies_to` against the detected technologies, leaving out development-only ones. Load a language only when the change touches its files. `gorilla/mux` must first be added to the frameworks it detects (`github.com/gorilla/mux`).
 2. Work out `backend` and `frontend`, which are not technologies it detects. Use only the sides the change touches:
    - `backend`: the changed files belong to a package with a server framework, database or queue.
    - `frontend`: they belong to a package with React, Vue, Angular or Svelte, or are templates or styles, such as `.html` or `.css`.
