@@ -18,9 +18,11 @@ Code review rules for backends, frontends, languages, frameworks, databases and 
 | [django](rules/django/REVIEW.md) | Django | [Django documentation](https://docs.djangoproject.com/en/stable/), its [coding style](https://docs.djangoproject.com/en/dev/internals/contributing/writing-code/coding-style/) and the files `startproject` and `startapp` create |
 | [php](rules/php/REVIEW.md) | PHP | [PSR-1](https://www.php-fig.org/psr/psr-1/), [PSR-4](https://www.php-fig.org/psr/psr-4/), [PER Coding Style](https://www.php-fig.org/per/coding-style/) and the [PHP manual](https://www.php.net/manual/en/) |
 | [laravel](rules/laravel/REVIEW.md) | Laravel | [Laravel documentation](https://laravel.com/docs/13.x/structure) and the files `php artisan make:` creates |
+| [bun](rules/bun/REVIEW.md) | Bun, which `barium` does not detect yet | [Bun documentation](https://bun.com/docs) |
 | [go](rules/go/REVIEW.md) | Go | [Effective Go](https://go.dev/doc/effective_go), [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) and the official [module layout](https://go.dev/doc/modules/layout) |
 | [fiber](rules/fiber/REVIEW.md) | Fiber, versions 2 and 3 | [Fiber documentation](https://docs.gofiber.io/) |
 | [mux](rules/mux/REVIEW.md) | gorilla/mux, which `barium` does not detect yet | [gorilla/mux documentation](https://github.com/gorilla/mux) and Go's [net/http](https://pkg.go.dev/net/http) |
+| [serverless](rules/serverless/REVIEW.md) | Serverless Framework on AWS, which `barium` does not detect yet | [Serverless Framework documentation](https://www.serverless.com/framework/docs) and [AWS Lambda best practices](https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html) |
 | [postgresql](rules/postgresql/REVIEW.md) | PostgreSQL | [PostgreSQL documentation](https://www.postgresql.org/docs/current/) and the wiki's [Don't Do This](https://wiki.postgresql.org/wiki/Don't_Do_This) |
 | [rabbitmq](rules/rabbitmq/REVIEW.md) | RabbitMQ | RabbitMQ's [production](https://www.rabbitmq.com/docs/production-checklist) and [reliability](https://www.rabbitmq.com/docs/reliability) guides |
 
