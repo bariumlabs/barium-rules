@@ -8,8 +8,9 @@ export interface Problem {
   message: string;
 }
 
-interface Review {
+interface RuleFile {
   appliesTo: string[];
+  ids: Map<string, number>;
   problems: Problem[];
 }
 
@@ -26,9 +27,12 @@ export const SECTIONS = [
   'Reliability', 'Security', 'Performance', 'Accessibility', 'Testing', 'Skip',
 ];
 
+export const AUDIT_SECTIONS = ['Steps', 'Commands', 'Folder structure', 'Naming', 'Splitting logic', 'Repeated code', 'Report', 'Skip'];
+
 const MAX_RULES = 60;
 const MAX_WORDS = 1_200;
-const EXTENSION = '.md';
+const REVIEW = 'REVIEW.md';
+const AUDIT = 'AUDIT.md';
 const GENERAL = 'general';
 const EVERYTHING = 'everything';
 const SKIP = 'Skip';
@@ -102,9 +106,10 @@ function findUnsafeText(file: string, text: string): Problem[] {
  *
  * @param file - The file's path, for the problems.
  * @param text - The file's content.
- * @returns What it applies to and its problems.
+ * @param allowed - The sections it may have.
+ * @returns What it applies to, the line of each rule's id, and its problems.
  */
-function parseReview(file: string, text: string): Review {
+function parseRules(file: string, text: string, allowed: string[]): RuleFile {
   const problems: Problem[] = [];
   const report = (line: number, message: string) => problems.push({ file, line, message });
   const { lines } = readLines(text);
@@ -116,13 +121,14 @@ function parseReview(file: string, text: string): Review {
   if (!header) report(1, 'The file must start with a header holding only "for: <technology>".');
 
   const sections = new Map<string, { line: number; count: number }>();
-  const ids: string[] = [];
+  const ids = new Map<string, number>();
+  let rules = 0;
   let section: string | null = null;
   let titles = 0;
   for (const { text: content, number, isCode } of lines.slice(header ? 3 : 0)) {
     if (!content.trim()) continue;
     if (isCode) {
-      if (!ids.length && FENCE.test(content)) report(number, 'A code block must come after a rule.');
+      if (!rules && FENCE.test(content)) report(number, 'A code block must come after a rule.');
       continue;
     }
     if (/^# \S/.test(content)) {
@@ -131,7 +137,7 @@ function parseReview(file: string, text: string): Review {
     }
     if (content.startsWith('## ')) {
       section = content.slice(3).trim();
-      if (!SECTIONS.includes(section)) report(number, `Unknown section "${section}". CONTRIBUTING.md lists the sections.`);
+      if (!allowed.includes(section)) report(number, `Unknown section "${section}". CONTRIBUTING.md lists the sections.`);
       else if (sections.has(section)) report(number, `The section "${section}" is repeated.`);
       else sections.set(section, { line: number, count: 0 });
       continue;
@@ -142,8 +148,9 @@ function parseReview(file: string, text: string): Review {
       continue;
     }
     if (!SHORT_NAME.test(id)) report(number, `The id "${id}" must be lowercase words joined by hyphens.`);
-    else if (ids.includes(id)) report(number, `The id "${id}" is repeated.`);
-    ids.push(id);
+    else if (ids.has(id)) report(number, `The id "${id}" is repeated.`);
+    ids.set(id, number);
+    rules += 1;
     const current = sections.get(section);
     if (current) current.count += 1;
   }
@@ -153,39 +160,71 @@ function parseReview(file: string, text: string): Review {
   for (const [name, { line, count }] of sections) {
     if (!count) report(line, `The section "${name}" has no rules.`);
   }
-  if (ids.length > MAX_RULES) report(1, `The file has ${ids.length} rules. The most is ${MAX_RULES}.`);
+  if (rules > MAX_RULES) report(1, `The file has ${rules} rules. The most is ${MAX_RULES}.`);
   const words = text.split(/\s+/).filter(Boolean).length;
   if (words > MAX_WORDS) report(1, `The file has ${words} words. The most is ${MAX_WORDS}.`);
-  return { appliesTo, problems };
+  return { appliesTo, ids, problems: [...findUnsafeText(file, text), ...problems] };
 }
 
 /**
- * Checks one file of rules.
+ * Checks one technology's REVIEW.md, and its AUDIT.md if it has one.
  *
  * @param root - The folder that holds the groups.
- * @param file - The file's path in that folder.
+ * @param folder - The technology's path in that folder.
  * @returns What it applies to and its problems.
- * @throws When the file cannot be read.
+ * @throws When a file cannot be read.
  */
-async function checkFile(root: string, file: string): Promise<Review> {
-  const text = await readFile(join(root, file), 'utf8');
-  const { appliesTo, problems } = parseReview(file, text);
-  const name = basename(file, EXTENSION);
-  if (!SHORT_NAME.test(name)) problems.push({ file, line: 1, message: 'The file name must be lowercase words joined by hyphens.' });
-  const isWrong = name === GENERAL ? appliesTo.some((target) => target !== EVERYTHING) : appliesTo.includes(EVERYTHING);
+async function checkTechnology(root: string, folder: string): Promise<{ appliesTo: string[]; problems: Problem[] }> {
+  const problems: Problem[] = [];
+  const texts = new Map<string, string>();
+  for (const entry of await listEntries(join(root, folder))) {
+    if (entry.isFile() && [REVIEW, AUDIT].includes(entry.name)) texts.set(entry.name, await readFile(join(root, folder, entry.name), 'utf8'));
+    else problems.push({ file: `${folder}/${entry.name}`, line: 1, message: `Only ${REVIEW} and ${AUDIT} are allowed here.` });
+  }
+  const name = basename(folder);
+  if (!SHORT_NAME.test(name)) problems.push({ file: folder, line: 1, message: 'The folder name must be lowercase words joined by hyphens.' });
+
+  const file = `${folder}/${REVIEW}`;
+  const text = texts.get(REVIEW);
+  if (text === undefined) return { appliesTo: [], problems: [...problems, { file, line: 1, message: 'The file is missing.' }] };
+  const review = parseRules(file, text, SECTIONS);
+  problems.push(...review.problems);
+  const isWrong = name === GENERAL ? review.appliesTo.some((target) => target !== EVERYTHING) : review.appliesTo.includes(EVERYTHING);
   if (isWrong) problems.push({ file, line: 2, message: `Only "${GENERAL}" applies to "${EVERYTHING}", and it applies to nothing else.` });
-  return { appliesTo, problems: [...findUnsafeText(file, text), ...problems] };
+
+  const auditText = texts.get(AUDIT);
+  if (auditText !== undefined) problems.push(...checkAudit(`${folder}/${AUDIT}`, auditText, review));
+  return { appliesTo: review.appliesTo, problems };
 }
 
 /**
- * Lists the rule files in every group.
+ * Checks an AUDIT.md, and that it fits the REVIEW.md beside it.
+ *
+ * @param file - The file's path, for the problems.
+ * @param text - The file's content.
+ * @param review - The REVIEW.md in the same folder.
+ * @returns The problems.
+ */
+function checkAudit(file: string, text: string, review: RuleFile): Problem[] {
+  const { appliesTo, ids, problems } = parseRules(file, text, AUDIT_SECTIONS);
+  const isSame = appliesTo.join() === review.appliesTo.join();
+  const repeated = [...ids].filter(([id]) => review.ids.has(id));
+  return [
+    ...problems,
+    ...(appliesTo.length && !isSame ? [{ file, line: 2, message: `The names after "for" must be the same as in ${REVIEW}.` }] : []),
+    ...repeated.map(([id, line]) => ({ file, line, message: `The id "${id}" is already used in ${REVIEW}.` })),
+  ];
+}
+
+/**
+ * Lists every technology's folder.
  *
  * @param root - The folder that holds the groups.
- * @returns The files' paths in that folder, and a problem for anything unexpected.
+ * @returns The folders' paths in that folder, and a problem for anything unexpected.
  * @throws When a folder cannot be read.
  */
-async function listFiles(root: string): Promise<{ files: string[]; problems: Problem[] }> {
-  const files: string[] = [];
+async function listTechnologies(root: string): Promise<{ folders: string[]; problems: Problem[] }> {
+  const folders: string[] = [];
   const problems: Problem[] = [];
   for (const group of await listEntries(root)) {
     if (!group.isDirectory() || !GROUPS.includes(group.name)) {
@@ -193,38 +232,38 @@ async function listFiles(root: string): Promise<{ files: string[]; problems: Pro
       continue;
     }
     for (const entry of await listEntries(join(root, group.name))) {
-      const file = `${group.name}/${entry.name}`;
-      if (entry.isFile() && entry.name.endsWith(EXTENSION)) files.push(file);
-      else problems.push({ file, line: 1, message: 'Only markdown files are allowed here.' });
+      const path = `${group.name}/${entry.name}`;
+      if (entry.isDirectory()) folders.push(path);
+      else problems.push({ file: path, line: 1, message: 'Only folders are allowed here, one per technology.' });
     }
   }
-  return { files, problems };
+  return { folders, problems };
 }
 
 /**
- * Checks the format of every file of rules.
+ * Checks the format of every technology's rules.
  *
  * @param root - The folder that holds the groups.
  * @returns The problems, or an empty list when all is well.
  * @throws When a folder or file cannot be read.
  */
 export async function checkCollection(root: string): Promise<Problem[]> {
-  const { files, problems } = await listFiles(root);
-  if (!files.length && !problems.length) return [{ file: '.', line: 1, message: 'There are no rules here.' }];
+  const { folders, problems } = await listTechnologies(root);
+  if (!folders.length && !problems.length) return [{ file: '.', line: 1, message: 'There are no rules here.' }];
   const names = new Map<string, string>();
   const owners = new Map<string, string>();
-  for (const file of files) {
-    const name = basename(file, EXTENSION);
+  for (const folder of folders) {
+    const name = basename(folder);
     const used = names.get(name);
-    if (used) problems.push({ file, line: 1, message: `The name "${name}" is already used by "${used}".` });
-    else names.set(name, file);
+    if (used) problems.push({ file: folder, line: 1, message: `The name "${name}" is already used by "${used}".` });
+    else names.set(name, folder);
 
-    const { appliesTo, problems: found } = await checkFile(root, file);
+    const { appliesTo, problems: found } = await checkTechnology(root, folder);
     problems.push(...found);
     for (const target of appliesTo) {
       const owner = owners.get(target.toLowerCase());
-      if (!owner) owners.set(target.toLowerCase(), file);
-      else problems.push({ file, line: 2, message: owner === file ? `"${target}" is named twice.` : `"${target}" already has rules in "${owner}".` });
+      if (!owner) owners.set(target.toLowerCase(), folder);
+      else problems.push({ file: `${folder}/${REVIEW}`, line: 2, message: owner === folder ? `"${target}" is named twice.` : `"${target}" already has rules in "${owner}".` });
     }
   }
   return problems;

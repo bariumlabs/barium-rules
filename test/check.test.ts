@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test, type TestContext } from 'node:test';
-import { checkCollection, GROUPS, SECTIONS } from '../src/check.ts';
+import { AUDIT_SECTIONS, checkCollection, GROUPS, SECTIONS } from '../src/check.ts';
 
 const REVIEW = `---
 for: RabbitMQ
@@ -18,7 +18,7 @@ for: RabbitMQ
 - **queue-names**: Queue naming style.
 `;
 
-const VALID = { 'tools/rabbitmq.md': REVIEW };
+const VALID = { 'tools/rabbitmq/REVIEW.md': REVIEW };
 
 /**
  * Writes a collection of rules to a temporary folder, removed when the test ends.
@@ -50,12 +50,12 @@ async function findProblems(t: TestContext, files: Record<string, string>): Prom
 
 const changeReview = (from: string, to: string) => {
   assert.ok(REVIEW.includes(from));
-  return { ...VALID, 'tools/rabbitmq.md': REVIEW.replace(from, to) };
+  return { ...VALID, 'tools/rabbitmq/REVIEW.md': REVIEW.replace(from, to) };
 };
 
 test('accepts a valid technology, with either kind of line ending', async (t) => {
   assert.deepEqual(await findProblems(t, VALID), []);
-  assert.deepEqual(await findProblems(t, { 'tools/rabbitmq.md': REVIEW.replaceAll('\n', '\r\n') }), []);
+  assert.deepEqual(await findProblems(t, { 'tools/rabbitmq/REVIEW.md': REVIEW.replaceAll('\n', '\r\n') }), []);
 });
 
 const RULE = '- **ack-after-work**: Acknowledge after the work is saved.';
@@ -85,7 +85,7 @@ const REVIEW_CASES: [name: string, from: string, to: string, expected: string][]
 
 for (const [name, from, to, expected] of REVIEW_CASES) {
   test(`rejects ${name}`, async (t) => {
-    assert.ok((await findProblems(t, changeReview(from, to))).includes(`tools/rabbitmq.md:${expected}`), 'the problem was not reported');
+    assert.ok((await findProblems(t, changeReview(from, to))).includes(`tools/rabbitmq/REVIEW.md:${expected}`), 'the problem was not reported');
   });
 }
 
@@ -101,46 +101,57 @@ test('allows code in backticks that looks like HTML', async (t) => {
 test('allows 60 rules and 1,200 words, and no more', async (t) => {
   const listRules = (count: number) => Array.from({ length: count }, (_, i) => `- **skip-${i}**: Style.`).join('\n');
   assert.deepEqual(await findProblems(t, changeReview('- **queue-names**: Queue naming style.', listRules(59))), []);
-  assert.deepEqual(await findProblems(t, changeReview('- **queue-names**: Queue naming style.', listRules(60))), ['tools/rabbitmq.md:1 The file has 61 rules. The most is 60.']);
+  assert.deepEqual(await findProblems(t, changeReview('- **queue-names**: Queue naming style.', listRules(60))), ['tools/rabbitmq/REVIEW.md:1 The file has 61 rules. The most is 60.']);
 
   const words = REVIEW.split(/\s+/).filter(Boolean).length;
   const addWords = (total: number) => changeReview('naming style.', `naming style.${' word'.repeat(total - words)}`);
   assert.deepEqual(await findProblems(t, addWords(1_200)), []);
-  assert.deepEqual(await findProblems(t, addWords(1_201)), ['tools/rabbitmq.md:1 The file has 1201 words. The most is 1200.']);
+  assert.deepEqual(await findProblems(t, addWords(1_201)), ['tools/rabbitmq/REVIEW.md:1 The file has 1201 words. The most is 1200.']);
 });
 
-test('allows only known groups, holding markdown files', async (t) => {
-  assert.deepEqual(await findProblems(t, { ...VALID, 'tools/run.sh': '' }), ['tools/run.sh:1 Only markdown files are allowed here.']);
-  assert.deepEqual(await findProblems(t, { ...VALID, 'tools/kafka/kafka.md': '' }), ['tools/kafka:1 Only markdown files are allowed here.']);
+test('allows only known groups, holding a folder for each technology', async (t) => {
   assert.deepEqual(await findProblems(t, { ...VALID, 'notes.md': '' }), ['notes.md:1 Unknown group. CONTRIBUTING.md lists the groups.']);
   assert.deepEqual(await findProblems(t, { ...VALID, 'queues/kafka.md': '' }), ['queues:1 Unknown group. CONTRIBUTING.md lists the groups.']);
-  assert.deepEqual(await findProblems(t, { 'tools/Rabbit_MQ.md': REVIEW }), ['tools/Rabbit_MQ.md:1 The file name must be lowercase words joined by hyphens.']);
+  assert.deepEqual(await findProblems(t, { ...VALID, 'tools/run.sh': '' }), ['tools/run.sh:1 Only folders are allowed here, one per technology.']);
+  assert.deepEqual(await findProblems(t, { ...VALID, 'tools/rabbitmq/notes.md': '' }), ['tools/rabbitmq/notes.md:1 Only REVIEW.md and AUDIT.md are allowed here.']);
+  assert.deepEqual(await findProblems(t, { 'tools/Rabbit_MQ/REVIEW.md': REVIEW }), ['tools/Rabbit_MQ:1 The folder name must be lowercase words joined by hyphens.']);
 });
 
-test('needs a different file name in every group, since projects leave the group out', async (t) => {
-  const files = { 'architectures/serverless.md': REVIEW, 'tools/serverless.md': REVIEW.replace('for: RabbitMQ', 'for: Serverless Framework') };
-  assert.deepEqual(await findProblems(t, files), ['tools/serverless.md:1 The name "serverless" is already used by "architectures/serverless.md".']);
+test('checks an AUDIT.md, which needs a REVIEW.md beside it', async (t) => {
+  const audit = '---\nfor: RabbitMQ\n---\n# RabbitMQ audit\n\n## Splitting logic\n- **large-consumers**: Consumers with several jobs.\n';
+  const check = (text: string) => findProblems(t, { ...VALID, 'tools/rabbitmq/AUDIT.md': text });
+  assert.deepEqual(await check(audit), []);
+  assert.deepEqual(await findProblems(t, { 'tools/rabbitmq/AUDIT.md': audit }), ['tools/rabbitmq/REVIEW.md:1 The file is missing.']);
+  assert.deepEqual(await check(`${audit}\n## Errors\n- **lost-messages**: Lost messages.\n`), ['tools/rabbitmq/AUDIT.md:9 Unknown section "Errors". CONTRIBUTING.md lists the sections.']);
+  assert.deepEqual(await check(audit.replace('for: RabbitMQ', 'for: Kafka')), ['tools/rabbitmq/AUDIT.md:2 The names after "for" must be the same as in REVIEW.md.']);
+  assert.deepEqual(await check(audit.replace('large-consumers', 'queue-names')), ['tools/rabbitmq/AUDIT.md:7 The id "queue-names" is already used in REVIEW.md.']);
+  assert.deepEqual(await check(audit.replace('several jobs', '<!-- hidden --> jobs')), ['tools/rabbitmq/AUDIT.md:7 HTML is not allowed, since it can hide text.']);
+});
+
+test('needs a different folder name in every group, since projects leave the group out', async (t) => {
+  const files = { 'architectures/serverless/REVIEW.md': REVIEW, 'tools/serverless/REVIEW.md': REVIEW.replace('for: RabbitMQ', 'for: Serverless Framework') };
+  assert.deepEqual(await findProblems(t, files), ['tools/serverless:1 The name "serverless" is already used by "architectures/serverless".']);
 });
 
 test('rejects a link on disk, which could lead anywhere', async (t) => {
   const root = await writeCollection(t, VALID);
-  await symlink('/etc/hosts', join(root, 'tools', 'hosts.md'));
-  assert.deepEqual(await checkCollection(root), [{ file: 'tools/hosts.md', line: 1, message: 'Only markdown files are allowed here.' }]);
+  await symlink('/etc/hosts', join(root, 'tools/rabbitmq/AUDIT.md'));
+  assert.deepEqual(await checkCollection(root), [{ file: 'tools/rabbitmq/AUDIT.md', line: 1, message: 'Only REVIEW.md and AUDIT.md are allowed here.' }]);
 });
 
 test('allows each technology once, and "everything" only for general', async (t) => {
-  assert.deepEqual(await findProblems(t, { ...VALID, 'tools/zebra.md': REVIEW }), ['tools/zebra.md:2 "RabbitMQ" already has rules in "tools/rabbitmq.md".']);
-  assert.deepEqual(await findProblems(t, changeReview('for: RabbitMQ', 'for: everything')), ['tools/rabbitmq.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
-  assert.deepEqual(await findProblems(t, { 'core/general.md': REVIEW }), ['core/general.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
+  assert.deepEqual(await findProblems(t, { ...VALID, 'tools/zebra/REVIEW.md': REVIEW }), ['tools/zebra/REVIEW.md:2 "RabbitMQ" already has rules in "tools/rabbitmq".']);
+  assert.deepEqual(await findProblems(t, changeReview('for: RabbitMQ', 'for: everything')), ['tools/rabbitmq/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
+  assert.deepEqual(await findProblems(t, { 'core/general/REVIEW.md': REVIEW }), ['core/general/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
 });
 
 test('lets one file cover several technologies, each named once', async (t) => {
   const several = REVIEW.replace('for: RabbitMQ', 'for: PostgreSQL, MySQL');
-  assert.deepEqual(await findProblems(t, { 'databases/sql.md': several }), []);
-  assert.deepEqual(await findProblems(t, { 'databases/mysql.md': REVIEW.replace('RabbitMQ', 'mysql'), 'databases/sql.md': several }), ['databases/sql.md:2 "MySQL" already has rules in "databases/mysql.md".']);
-  assert.deepEqual(await findProblems(t, { 'databases/sql.md': REVIEW.replace('for: RabbitMQ', 'for: MySQL, MySQL') }), ['databases/sql.md:2 "MySQL" is named twice.']);
-  assert.deepEqual(await findProblems(t, { 'databases/sql.md': REVIEW.replace('for: RabbitMQ', 'for: MySQL,, SQLite') }), ['databases/sql.md:2 A name between commas is missing.']);
-  assert.deepEqual(await findProblems(t, { 'databases/sql.md': REVIEW.replace('for: RabbitMQ', 'for: MySQL, everything') }), ['databases/sql.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
+  assert.deepEqual(await findProblems(t, { 'databases/sql/REVIEW.md': several }), []);
+  assert.deepEqual(await findProblems(t, { 'databases/mysql/REVIEW.md': REVIEW.replace('RabbitMQ', 'mysql'), 'databases/sql/REVIEW.md': several }), ['databases/sql/REVIEW.md:2 "MySQL" already has rules in "databases/mysql".']);
+  assert.deepEqual(await findProblems(t, { 'databases/sql/REVIEW.md': REVIEW.replace('for: RabbitMQ', 'for: MySQL, MySQL') }), ['databases/sql/REVIEW.md:2 "MySQL" is named twice.']);
+  assert.deepEqual(await findProblems(t, { 'databases/sql/REVIEW.md': REVIEW.replace('for: RabbitMQ', 'for: MySQL,, SQLite') }), ['databases/sql/REVIEW.md:2 A name between commas is missing.']);
+  assert.deepEqual(await findProblems(t, { 'databases/sql/REVIEW.md': REVIEW.replace('for: RabbitMQ', 'for: MySQL, everything') }), ['databases/sql/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
 });
 
 test('reports an empty collection', async (t) => {
@@ -152,16 +163,16 @@ test('the command prints problems and fails, or says that all is well', async (t
   const good = run(await writeCollection(t, VALID));
   assert.deepEqual([good.status, good.stdout], [0, 'All rules are well formed.\n']);
 
-  const root = await writeCollection(t, { 'tools/notes.txt': '', 'tools/rabbitmq.md': REVIEW });
+  const root = await writeCollection(t, { 'tools/rabbitmq/notes.txt': '', 'tools/rabbitmq/REVIEW.md': REVIEW });
   const bad = run(root);
-  assert.deepEqual([bad.status, bad.stdout], [1, `${join(root, 'tools/notes.txt')}:1 Only markdown files are allowed here.\n\n1 problem found.\n`]);
+  assert.deepEqual([bad.status, bad.stdout], [1, `${join(root, 'tools/rabbitmq/notes.txt')}:1 Only REVIEW.md and AUDIT.md are allowed here.\n\n1 problem found.\n`]);
 
   const missing = run(join(root, 'nowhere'));
   assert.deepEqual([missing.status, missing.stderr], [1, `There is no folder at ${join(root, 'nowhere')}.\n`]);
 });
 
 test('ignores the files macOS leaves in folders', async (t) => {
-  assert.deepEqual(await findProblems(t, { ...VALID, '.DS_Store': '', 'tools/.DS_Store': '' }), []);
+  assert.deepEqual(await findProblems(t, { ...VALID, '.DS_Store': '', 'tools/.DS_Store': '', 'tools/rabbitmq/.DS_Store': '' }), []);
 });
 
 test('the contributing guide lists every group and section', async () => {
@@ -169,5 +180,5 @@ test('the contributing guide lists every group and section', async () => {
   assert.ok(SECTIONS.includes('Accessibility'));
   assert.ok(SECTIONS.includes('Constraints'));
   for (const group of GROUPS) assert.ok(guide.includes(`| \`${group}\` |`), `${group} is missing`);
-  for (const section of SECTIONS) assert.ok(guide.includes(`| **${section}** |`), `${section} is missing`);
+  for (const section of [...SECTIONS, ...AUDIT_SECTIONS]) assert.ok(guide.includes(`| **${section}** |`), `${section} is missing`);
 });

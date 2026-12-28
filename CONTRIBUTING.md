@@ -16,7 +16,7 @@ Change one technology per pull request.
 
 ## Add a rule
 
-1. Add a line to the technology's file:
+1. Add a line to the technology's `REVIEW.md`:
 
    ```markdown
    - **short-id**: What to check, and why.
@@ -62,8 +62,8 @@ A code block after a rule can show a folder layout. A file holds at most 60 rule
    | `databases` | Databases and their query languages |
    | `tools` | Everything else a project runs on, such as queues, runtimes and deployment tools |
 
-2. Create a file there, named in lowercase words joined by hyphens, such as `frameworks/nextjs.md`. The name must be different from every other file's, even in other groups, because projects write only `nextjs`.
-3. Start it with the exact name `barium` detects, such as `Next.js`:
+2. Create a folder there, named in lowercase words joined by hyphens, such as `frameworks/nextjs`. The name must be different from every other folder's, even in other groups, because projects write only `nextjs`.
+3. Start its `REVIEW.md` with the exact name `barium` detects, such as `Next.js`:
 
    ```markdown
    ---
@@ -79,6 +79,26 @@ A code block after a rule can show a folder layout. A file holds at most 60 rule
 4. Add a row to its group's table in `README.md`.
 
 Rules cannot link to other files or websites. Each file must be complete.
+
+## Add an audit
+
+An `AUDIT.md` beside a `REVIEW.md` is optional. It helps to find problems across a whole codebase that a review of one change cannot see.
+
+- Write what is special to the technology: what to search for, how to tell a real problem from a harmless one, and how to split or move code safely there.
+- Do not repeat a rule from `REVIEW.md`, or what `general` already says. The audit reads those too.
+- Commands only read. They do not install, download, fix or write anything. Try each one before adding it.
+- It has the same format and limits as a `REVIEW.md`, the same names after `for`, and ids the `REVIEW.md` does not use. Its sections, in this order:
+
+  | Section | What goes there |
+  | --- | --- |
+  | **Steps** | The order of the work. Only `general` needs it |
+  | **Commands** | Safe commands that show where to look |
+  | **Folder structure** | Code in the wrong place, and parts that depend on each other in the wrong way |
+  | **Naming** | Names that differ or mislead across the codebase |
+  | **Splitting logic** | Files, classes and functions with too many jobs, or split too far |
+  | **Repeated code** | The same rule, type or query written more than once |
+  | **Report** | How to present findings. Only `general` needs it |
+  | **Skip** | What an audit should not mention |
 
 ## Add an architecture
 

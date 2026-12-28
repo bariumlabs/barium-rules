@@ -16,22 +16,22 @@ Status: approved, 28 December 2026.
 
 ```
 rules/
-  core/           general.md  backend.md  frontend.md
-  architectures/  hexagonal.md  modular.md  mvc.md  serverless.md  service-oriented.md
-  languages/      go.md  php.md  python.md  typescript.md
-  frameworks/     django.md  fastapi.md  fiber.md  laravel.md  mux.md  nestjs.md
-  databases/      sql.md
-  tools/          bun.md  rabbitmq.md  serverless-framework.md
+  core/           general  backend  frontend
+  architectures/  hexagonal  modular  mvc  serverless  service-oriented
+  languages/      go  php  python  typescript
+  frameworks/     django  fastapi  fiber  laravel  mux  nestjs
+  databases/      sql
+  tools/          bun  rabbitmq  serverless-framework
 src/              the format checker
 test/
 README.md  CONTRIBUTING.md  LICENSE
 ```
 
-- One file per technology or architecture, in one of six fixed groups.
-- The groups are only for people browsing. Projects and rule names leave them out, as in `sql/index-foreign-keys`, so a file can move to another group without breaking a project's setup. That is why every file name is different.
-- A file must be complete, with no links. If one ever needs more detail than its limits allow, this can change.
+- Each name is a folder with a `REVIEW.md`, and an `AUDIT.md` if there is one: `languages/go/REVIEW.md` and `languages/go/AUDIT.md`.
+- The six groups are only for people browsing. Projects and rule names leave them out, as in `sql/index-foreign-keys`, so a folder can move to another group without breaking a project's setup. That is why every folder name is different.
+- Files have no links, so each can be used alone.
 
-The first layout had a folder with a `REVIEW.md` for each technology. It was replaced on 28 December 2026, when architectures were added, because the list had grown long and mixed.
+The first layout was one long list of folders. The groups and `AUDIT.md` were added on 28 December 2026.
 
 ## Format of a file
 
@@ -51,7 +51,7 @@ for: RabbitMQ
 - **small-delays**: Tuning prefetch without a measured problem.
 ```
 
-- `for` is the exact name `barium` detects, such as `Next.js` or `C#`, so file names stay simple (`nextjs`, `csharp`). It can list several, separated by commas: `sql` covers every SQL database, and a rule for only one starts with its name. `general` uses `everything`. `backend` and `frontend` use their own names, and "Loading and versions" says when they apply.
+- `for` is the exact name `barium` detects, such as `Next.js` or `C#`, so folder names stay simple (`nextjs`, `csharp`). It can list several, separated by commas: `sql` covers every SQL database, and a rule for only one starts with its name. `general` uses `everything`. `backend` and `frontend` use their own names, and "Loading and versions" says when they apply.
 - An architecture, such as `hexagonal`, uses its own name in `for`. It is never detected, only added by a project, since judging code by an architecture its team did not choose gives wrong findings.
 - Each rule has a short id. It is used to turn the rule off or replace it.
 - Rules are grouped by topic, from a fixed list of sections: folder structure, naming, coding style, models, constraints, errors, parallel work, reliability, security, performance, accessibility and testing. `CONTRIBUTING.md` describes each.
@@ -62,6 +62,23 @@ for: RabbitMQ
 - At most 60 rules and 1,200 words per file. Leave out what a formatter or common linter catches.
 
 The first limits were 15 rules and 400 words, for bugs only. They were raised on 28 December 2026 to cover conventions too. More text costs more and can weaken a review, so the eval should compare reviews with and without the rules.
+
+## Audits
+
+A review judges a change. An audit looks at the whole codebase for problems no single change shows, such as three words for one idea, or a class with four jobs. What to look for differs by technology: splitting a Go file inside its package is safe, while in TypeScript it changes imports.
+
+- `general/AUDIT.md` holds the steps, the checks for any language and the report. A technology's `AUDIT.md` adds only what is special to it.
+- Rules stay in `REVIEW.md`, and an audit reads both. The checker refuses an id used in both, so `off: [go/getters]` has one meaning.
+- `changed-code-only` in `general` and similar review rules do not apply to an audit.
+- An audit reports at most ten findings, says what it did not read, and changes nothing.
+
+What `barium-cli` needs for `/audit`:
+
+1. `/audit` checks the whole project, `/audit src/orders` one folder, and `/audit naming` one topic.
+2. Choose technologies from the whole project or folder, not from a change, with the project's `add` and `off`.
+3. Send `general/AUDIT.md` first, then the matching audits, then the matching review rules, within the same limit on words.
+4. The commands in an `AUDIT.md` run only if the project's owner allows it. Without them, the audit works from file lists and reading.
+5. Set a higher limit on files read than for a review, and show the cost before starting.
 
 ## Configuring rules
 
@@ -80,7 +97,7 @@ off: [typescript, sql/index-foreign-keys]
 ```
 
 - `add` uses an architecture, or a technology that was not detected. `off` turns off a technology or one rule.
-- A rule named `file/id` replaces that shared rule. Any other id is a new rule.
+- A rule named `folder/id` replaces that shared rule. Any other id is a new rule.
 - The project's file wins over shared rules. An added architecture wins over the technologies' rules, because the team chose it. Personal priorities, planned in `barium`, win over both.
 
 | Approach | Trade-off |
@@ -122,8 +139,9 @@ What `barium-cli` needs later:
 
 - the header is missing, or a section or id is unknown or repeated
 - a file is over its limits
-- a folder is not one of the groups, or two files have the same name
+- a folder is not one of the groups, or two technologies have the same name
 - a file has a link
+- an `AUDIT.md` has no `REVIEW.md` beside it, names other technologies, or repeats one of its ids
 - a file has hidden text, such as HTML comments or invisible characters
 
 The checker proves the format, not that a model catches the problem. Testing that costs money and needs `barium` to load the rules, so it comes later.
