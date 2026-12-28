@@ -29,6 +29,7 @@ const MAX_WORDS = 1_200;
 const REVIEW = 'REVIEW.md';
 const GENERAL = 'general';
 const EVERYTHING = 'everything';
+const ARCHITECTURE = 'architecture';
 const SKIP = 'Skip';
 const SHORT_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const RULE = /^- \*\*([^*]+)\*\*: \S/;
@@ -95,7 +96,7 @@ function findHiddenText(file: string, text: string): Problem[] {
 }
 
 /**
- * Reads a REVIEW.md and checks its header, sections, rules and size.
+ * Reads a file of rules and checks its header, sections, rules and size.
  *
  * @param file - The file's path, for the problems.
  * @param text - The file's content.
@@ -210,11 +211,14 @@ async function checkTechnology(root: string, folder: string): Promise<Review> {
 
   const review = parseReview(`${folder}/${REVIEW}`, text);
   problems.push(...review.problems);
-  const isWrong = folder === GENERAL ? review.appliesTo.some((name) => name !== EVERYTHING) : review.appliesTo.includes(EVERYTHING);
+  const kinds = folder === ARCHITECTURE ? [...texts].filter(([name]) => name !== REVIEW).map(([name, kind]) => parseReview(`${folder}/${name}`, kind)) : [];
+  problems.push(...kinds.flatMap((kind) => kind.problems));
+  const appliesTo = [review, ...kinds].flatMap((file) => file.appliesTo);
+  const isWrong = folder === GENERAL ? appliesTo.some((name) => name !== EVERYTHING) : appliesTo.includes(EVERYTHING);
   if (isWrong) {
     report(`${folder}/${REVIEW}`, `Only "${GENERAL}" applies to "${EVERYTHING}", and it applies to nothing else.`, 2);
   }
-  return { appliesTo: review.appliesTo, problems };
+  return { appliesTo, problems };
 }
 
 /**

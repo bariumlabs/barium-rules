@@ -5,7 +5,6 @@ for: hexagonal architecture
 
 ## Before reporting
 - **words-used**: The inside is the application and its business rules. A port is an interface the inside owns. An adapter connects a port to one technology, such as HTTP or a database. Projects may use other names, such as domain, gateway or repository.
-- **new-code-first**: In a project still moving to this architecture, judge the code the change adds, not every old file it touches.
 
 ## Folder structure
 - **inside-and-outside**: It is clear from its folder whether code is inside, a port or an adapter. The pattern sets no folder names, so follow the project.

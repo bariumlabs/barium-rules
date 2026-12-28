@@ -33,18 +33,15 @@ rules/
   serverless/   REVIEW.md
   sql/          REVIEW.md
   rabbitmq/     REVIEW.md
-  hexagonal/    REVIEW.md
-  mvc/          REVIEW.md
-  modular/      REVIEW.md
-  serverless-architecture/  REVIEW.md
-  service-oriented/         REVIEW.md
+  architecture/ REVIEW.md  hexagonal.md  modular.md  mvc.md  serverless.md  service-oriented.md
 src/            the format checker
 test/
 README.md  CONTRIBUTING.md  LICENSE
 ```
 
 - `REVIEW.md` is the only file loaded automatically.
-- A technology can later add a detail file, such as `transactions.md`, linked from its `REVIEW.md` and opened only when needed. The first version has none.
+- `architecture` has a file for each architecture. Adding `architecture/hexagonal` loads that file and the folder's `REVIEW.md`, not the others. One file for all would be over the limit and send rules that do not apply.
+- A technology can later add a detail file, such as `transactions.md`, linked from its `REVIEW.md` and opened only when needed. None has one yet.
 
 ## Format of a REVIEW.md
 
@@ -65,7 +62,7 @@ for: RabbitMQ
 ```
 
 - `for` is the exact name `barium` detects, such as `Next.js` or `C#`, so folder names stay simple (`nextjs`, `csharp`). It can list several, separated by commas: `sql` covers every SQL database, and a rule for only one starts with its name. `general` uses `everything`. `backend` and `frontend` use their own names, and "Loading and versions" says when they apply.
-- An architecture, such as `hexagonal`, uses its own name in `for`. It is never detected, only added by a project, since judging code by an architecture its team did not choose gives wrong findings.
+- An architecture's file has the same format as a `REVIEW.md`, and its own name in `for`. Its rules are named `architecture/hexagonal/port-names`. It is never detected, only added by a project, since judging code by an architecture its team did not choose gives wrong findings.
 - Each rule has a short id. It is used to turn the rule off or replace it.
 - Rules are grouped by topic, from a fixed list of sections: folder structure, naming, coding style, models, constraints, errors, parallel work, reliability, security, performance, accessibility and testing. `CONTRIBUTING.md` describes each.
 - `general` holds what is true everywhere. `backend` and `frontend` hold the basics of each, in any language or framework. A technology's own rules win over them. Other files add only what is special to that technology.
@@ -82,7 +79,7 @@ With no setup, `barium` uses `general` plus the rules that match the project. To
 
 ```markdown
 ---
-add: [hexagonal]
+add: [architecture/hexagonal]
 off: [typescript, sql/index-foreign-keys]
 ---
 ## Errors

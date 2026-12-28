@@ -28,15 +28,15 @@ Code review rules for backends, frontends, languages, frameworks, databases, que
 
 ### Architectures
 
-These are used only when your project asks for one, as shown [below](#configure-the-rules-for-your-project). Code alone does not prove which architecture a team chose.
+These are together in one folder, [architecture](rules/architecture/REVIEW.md), with a file for each. They are used only when your project asks for one, as shown [below](#configure-the-rules-for-your-project). Code alone does not prove which architecture a team chose.
 
-| Folder | For | Standard it follows |
+| File | For | Standard it follows |
 | --- | --- | --- |
-| [hexagonal](rules/hexagonal/REVIEW.md) | Hexagonal architecture, also called ports and adapters | [Alistair Cockburn's original article](https://alistair.cockburn.us/hexagonal-architecture) and [AWS's guide](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/hexagonal-architecture.html) |
-| [mvc](rules/mvc/REVIEW.md) | Model, view, controller | [Martin Fowler's history of the pattern](https://martinfowler.com/eaaDev/uiArchs.html) and [Microsoft's overview](https://learn.microsoft.com/en-us/aspnet/core/mvc/overview) |
-| [modular](rules/modular/REVIEW.md) | One application split into modules, also called a modular monolith | [Spring Modulith's rules for modules](https://docs.spring.io/spring-modulith/reference/verification.html), applied to any language |
-| [serverless-architecture](rules/serverless-architecture/REVIEW.md) | Functions on any cloud. The `serverless` folder is for the Serverless Framework | AWS's [design principles](https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/general-design-principles.html) and [patterns to avoid](https://docs.aws.amazon.com/lambda/latest/dg/concepts-event-driven-architectures.html) |
-| [service-oriented](rules/service-oriented/REVIEW.md) | Service-oriented architecture, including microservices | The [OASIS reference model](https://docs.oasis-open.org/soa-rm/v1.0/soa-rm.html), [AWS's overview](https://aws.amazon.com/what-is/service-oriented-architecture/) and [Microsoft's microservices guide](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices) |
+| [hexagonal](rules/architecture/hexagonal.md) | Hexagonal architecture, also called ports and adapters | [Alistair Cockburn's original article](https://alistair.cockburn.us/hexagonal-architecture) and [AWS's guide](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/hexagonal-architecture.html) |
+| [mvc](rules/architecture/mvc.md) | Model, view, controller | [Martin Fowler's history of the pattern](https://martinfowler.com/eaaDev/uiArchs.html) and [Microsoft's overview](https://learn.microsoft.com/en-us/aspnet/core/mvc/overview) |
+| [modular](rules/architecture/modular.md) | One application split into modules, also called a modular monolith | [Spring Modulith's rules for modules](https://docs.spring.io/spring-modulith/reference/verification.html), applied to any language |
+| [serverless](rules/architecture/serverless.md) | Functions on any cloud. The separate `serverless` folder is for the Serverless Framework | AWS's [design principles](https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/general-design-principles.html) and [patterns to avoid](https://docs.aws.amazon.com/lambda/latest/dg/concepts-event-driven-architectures.html) |
+| [service-oriented](rules/architecture/service-oriented.md) | Service-oriented architecture, including microservices | The [OASIS reference model](https://docs.oasis-open.org/soa-rm/v1.0/soa-rm.html), [AWS's overview](https://aws.amazon.com/what-is/service-oriented-architecture/) and [Microsoft's microservices guide](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices) |
 
 Architectures have no single official standard, so these rules keep to what their main sources agree on.
 
@@ -56,7 +56,7 @@ To change that, add a `REVIEW.md` at the root of your project:
 
 ```markdown
 ---
-add: [hexagonal]
+add: [architecture/hexagonal]
 off: [typescript, sql/index-foreign-keys]
 ---
 # Our project
@@ -68,8 +68,8 @@ off: [typescript, sql/index-foreign-keys]
 - **migration-names**: Migration names start with the ticket number.
 ```
 
-- `add` uses a folder that was not matched to your project. Architectures always need it.
-- `off` turns off a folder, or one rule as `folder/rule-id`.
+- `add` uses a folder that was not matched to your project. Architectures always need it, written as `architecture/hexagonal`.
+- `off` turns off a folder, or one rule as `folder/rule-id`. For an architecture, that is `architecture/hexagonal/port-names`.
 - A rule named `folder/rule-id` replaces that shared rule. Any other name adds a rule of your own.
 
 Your project's rules win over the shared ones. An architecture you add wins over a framework's usual layout.

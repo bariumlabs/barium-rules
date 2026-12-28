@@ -71,10 +71,11 @@ If a rule needs more detail, put it in another file in the same folder and link 
 
 ## Add an architecture
 
-Follow the same steps, with these differences:
+Add a file to `rules/architecture/`, such as `hexagonal.md`, and link to it from the `REVIEW.md` there. It has the same format and limits as a `REVIEW.md`, with these differences:
 
-- `for` is the architecture's name in lowercase, such as `hexagonal architecture`. `barium` does not detect it, so a project turns it on with `add`.
+- `for` is the architecture's name in lowercase, such as `hexagonal architecture`. `barium` does not detect it, so a project turns it on with `add`, such as `architecture/hexagonal`.
 - The rules fit any language or framework, and name no folders the pattern itself does not require.
+- What is true of every architecture goes in the folder's `REVIEW.md`.
 - Use the pattern's original source, and keep to what the main sources agree on.
 - "Skip" says what the architecture does not ask for, so a review does not push for more layers than the team wants.
 

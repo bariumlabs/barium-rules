@@ -146,6 +146,16 @@ test('lets one file cover several technologies, each named once', async (t) => {
   assert.deepEqual(await findProblems(t, { 'sql/REVIEW.md': REVIEW.replace('for: RabbitMQ', 'for: MySQL, everything') }), ['sql/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
 });
 
+test('checks each architecture like a REVIEW.md, since a project can add one alone', async (t) => {
+  const main = REVIEW.replace('for: RabbitMQ', 'for: architecture').replace('the work', '[the work](mvc.md)');
+  const mvc = REVIEW.replace('for: RabbitMQ', 'for: MVC');
+  const check = (text: string) => findProblems(t, { 'architecture/REVIEW.md': main, 'architecture/mvc.md': text });
+  assert.deepEqual(await check(mvc), []);
+  assert.deepEqual(await check(mvc.replace('ack-after-work', 'Ack')), ['architecture/mvc.md:7 The id "Ack" must be lowercase words joined by hyphens.']);
+  assert.deepEqual(await check(mvc.replace('for: MVC', 'for: architecture')), ['architecture/REVIEW.md:2 "architecture" is named twice.']);
+  assert.deepEqual(await check(mvc.replace('for: MVC', 'for: everything')), ['architecture/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
+});
+
 test('reports an empty collection', async (t) => {
   assert.deepEqual(await findProblems(t, {}), ['.:1 There are no rules here.']);
 });
