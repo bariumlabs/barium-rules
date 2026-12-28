@@ -26,11 +26,12 @@ Change one technology per pull request.
 
    | Section | What goes there |
    | --- | --- |
-   | **Before reporting** | How to judge the rules. Only `general` needs it |
+   | **Before reporting** | How to judge the rules. Most files do not need it |
    | **Folder structure** | Where code goes, and which parts may use which |
    | **Naming** | Files, functions, tables, routes, messages |
    | **Coding style** | How code is written |
    | **Models** | Types, input and output shapes, columns, message contents |
+   | **Constraints** | What the database itself enforces: keys, unique, required and checked values |
    | **Errors** | How failures are raised, handled and shown |
    | **Parallel work** | Transactions, locks, repeated work and shared state |
    | **Reliability** | Timeouts, retries, shutdown, safe releases |
@@ -61,6 +62,8 @@ A code block after a rule can show a folder layout. A file holds at most 60 rule
 
    ## Folder structure
    ```
+
+   A file can cover several, separated by commas, such as `PostgreSQL, MySQL`. Start a rule that fits only one with its name: `**mysql-engine**: MySQL: ...`.
 
 3. Add a row to the table in `README.md`.
 

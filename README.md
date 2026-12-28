@@ -23,14 +23,14 @@ Code review rules for backends, frontends, languages, frameworks, databases and 
 | [fiber](rules/fiber/REVIEW.md) | Fiber, versions 2 and 3 | [Fiber documentation](https://docs.gofiber.io/) |
 | [mux](rules/mux/REVIEW.md) | gorilla/mux, which `barium` does not detect yet | [gorilla/mux documentation](https://github.com/gorilla/mux) and Go's [net/http](https://pkg.go.dev/net/http) |
 | [serverless](rules/serverless/REVIEW.md) | Serverless Framework on AWS, which `barium` does not detect yet | [Serverless Framework documentation](https://www.serverless.com/framework/docs) and [AWS Lambda best practices](https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html) |
-| [postgresql](rules/postgresql/REVIEW.md) | PostgreSQL | [PostgreSQL documentation](https://www.postgresql.org/docs/current/) and the wiki's [Don't Do This](https://wiki.postgresql.org/wiki/Don't_Do_This) |
+| [sql](rules/sql/REVIEW.md) | SQL, PostgreSQL, MySQL, MariaDB, SQLite and SQL Server, with extra advice for PostgreSQL and MySQL | [PostgreSQL documentation](https://www.postgresql.org/docs/current/), its wiki's [Don't Do This](https://wiki.postgresql.org/wiki/Don't_Do_This) and the [MySQL manual](https://dev.mysql.com/doc/refman/8.4/en/). The names for new schemas and soft delete are this project's own advice, since SQL has no single standard |
 | [rabbitmq](rules/rabbitmq/REVIEW.md) | RabbitMQ | RabbitMQ's [production](https://www.rabbitmq.com/docs/production-checklist) and [reliability](https://www.rabbitmq.com/docs/reliability) guides |
 
-Each folder has one `REVIEW.md`, organised by topic: folder structure, naming, coding style, models, errors, parallel work, reliability, security, performance, accessibility and testing.
+Each folder has one `REVIEW.md`, organised by topic: folder structure, naming, coding style, models, constraints, errors, parallel work, reliability, security, performance, accessibility and testing.
 
 `general` holds what is true everywhere. `backend` and `frontend` hold the basics of each, in any language or framework. The others add only what is special to that technology.
 
-The rules follow each technology's official standard, not one team's habits. Where there is no standard, such as a folder structure for PostgreSQL, they say so or say nothing.
+The rules follow each technology's official standard, not one team's habits. Where there is no standard, such as a folder structure for SQL, they say so or say nothing.
 
 If your project does something another way, your project wins. Put its own conventions in its own `REVIEW.md`, as shown below.
 
@@ -43,7 +43,7 @@ To change that, add a `REVIEW.md` at the root of your project:
 ```markdown
 ---
 add: [kafka]
-off: [typescript, postgresql/index-foreign-keys]
+off: [typescript, sql/index-foreign-keys]
 ---
 # Our project
 

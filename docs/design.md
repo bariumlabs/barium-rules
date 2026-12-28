@@ -31,7 +31,7 @@ rules/
   fiber/        REVIEW.md
   mux/          REVIEW.md
   serverless/   REVIEW.md
-  postgresql/   REVIEW.md
+  sql/          REVIEW.md
   rabbitmq/     REVIEW.md
 src/            the format checker
 test/
@@ -59,11 +59,11 @@ applies_to: RabbitMQ
 - **small-delays**: Tuning prefetch without a measured problem.
 ```
 
-- `applies_to` is the exact name `barium` detects, such as `Next.js` or `C#`, so folder names stay simple (`nextjs`, `csharp`). `general` uses `everything`. `backend` and `frontend` use their own names, and "Loading and versions" says when they apply.
+- `applies_to` is the exact name `barium` detects, such as `Next.js` or `C#`, so folder names stay simple (`nextjs`, `csharp`). It can list several, separated by commas: `sql` covers every SQL database, and a rule for only one starts with its name. `general` uses `everything`. `backend` and `frontend` use their own names, and "Loading and versions" says when they apply.
 - Each rule has a short id. It is used to turn the rule off or replace it.
-- Rules are grouped by topic, from a fixed list of sections: folder structure, naming, coding style, models, errors, parallel work, reliability, security, performance, accessibility and testing. `CONTRIBUTING.md` describes each.
+- Rules are grouped by topic, from a fixed list of sections: folder structure, naming, coding style, models, constraints, errors, parallel work, reliability, security, performance, accessibility and testing. `CONTRIBUTING.md` describes each.
 - `general` holds what is true everywhere. `backend` and `frontend` hold the basics of each, in any language or framework. A technology's own rules win over them. Other files add only what is special to that technology.
-- Conventions follow the technology's official standard, never one team's habits. `README.md` links each standard.
+- Conventions follow the technology's official standard, never one team's habits. `sql` also suggests names for new schemas and soft delete, which have no standard. `README.md` links each standard.
 - The project's own way wins over them, and a broken convention is low severity.
 - A code block may follow a rule, to show a folder layout.
 - At most 60 rules and 1,200 words per file. Leave out what a formatter or common linter catches.
@@ -77,7 +77,7 @@ With no setup, `barium` uses `general` plus the rules that match the project. To
 ```markdown
 ---
 add: [kafka]
-off: [typescript, postgresql/index-foreign-keys]
+off: [typescript, sql/index-foreign-keys]
 ---
 ## Errors
 - **rabbitmq/ack-after-work**: Our consumers acknowledge first on purpose. Check for the outbox row instead.
@@ -100,7 +100,7 @@ off: [typescript, postgresql/index-foreign-keys]
 
 What `barium-cli` needs later:
 
-1. Match `applies_to` against the detected technologies, leaving out development-only ones. Load a language only when the change touches its files.
+1. Match each name in `applies_to` against the detected technologies, leaving out development-only ones. Load a file once, even when several names match. Load a language only when the change touches its files.
    `barium` must first learn to detect these:
    - `gorilla/mux`: the Go module `github.com/gorilla/mux`.
    - `Bun`: a `bun.lock` or `bun.lockb` file, or the npm package `@types/bun`.

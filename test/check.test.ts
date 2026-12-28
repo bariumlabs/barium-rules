@@ -137,6 +137,15 @@ test('allows each technology once, and "everything" only for general', async (t)
   assert.deepEqual(await findProblems(t, { 'general/REVIEW.md': REVIEW }), ['general/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
 });
 
+test('lets one file cover several technologies, each named once', async (t) => {
+  const several = REVIEW.replace('applies_to: RabbitMQ', 'applies_to: PostgreSQL, MySQL');
+  assert.deepEqual(await findProblems(t, { 'sql/REVIEW.md': several }), []);
+  assert.deepEqual(await findProblems(t, { 'mysql/REVIEW.md': REVIEW.replace('RabbitMQ', 'mysql'), 'sql/REVIEW.md': several }), ['sql/REVIEW.md:2 "MySQL" already has rules in "mysql".']);
+  assert.deepEqual(await findProblems(t, { 'sql/REVIEW.md': REVIEW.replace('applies_to: RabbitMQ', 'applies_to: MySQL, MySQL') }), ['sql/REVIEW.md:2 "MySQL" is named twice.']);
+  assert.deepEqual(await findProblems(t, { 'sql/REVIEW.md': REVIEW.replace('applies_to: RabbitMQ', 'applies_to: MySQL,, SQLite') }), ['sql/REVIEW.md:2 A name between commas is missing.']);
+  assert.deepEqual(await findProblems(t, { 'sql/REVIEW.md': REVIEW.replace('applies_to: RabbitMQ', 'applies_to: MySQL, everything') }), ['sql/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
+});
+
 test('reports an empty collection', async (t) => {
   assert.deepEqual(await findProblems(t, {}), ['.:1 There are no rules here.']);
 });
@@ -174,5 +183,6 @@ test('ignores the files macOS leaves in folders', async (t) => {
 test('the contributing guide lists every section', async () => {
   const guide = await readFile('CONTRIBUTING.md', 'utf8');
   assert.ok(SECTIONS.includes('Accessibility'));
+  assert.ok(SECTIONS.includes('Constraints'));
   for (const section of SECTIONS) assert.ok(guide.includes(`| **${section}** |`), `${section} is missing`);
 });

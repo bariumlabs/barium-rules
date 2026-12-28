@@ -9,7 +9,7 @@ export interface Problem {
 }
 
 interface Review {
-  appliesTo: string | null;
+  appliesTo: string[];
   problems: Problem[];
 }
 
@@ -20,7 +20,7 @@ interface Line {
 }
 
 export const SECTIONS = [
-  'Before reporting', 'Folder structure', 'Naming', 'Coding style', 'Models', 'Errors', 'Parallel work',
+  'Before reporting', 'Folder structure', 'Naming', 'Coding style', 'Models', 'Constraints', 'Errors', 'Parallel work',
   'Reliability', 'Security', 'Performance', 'Accessibility', 'Testing', 'Skip',
 ];
 
@@ -106,14 +106,17 @@ function parseReview(file: string, text: string): Review {
   const report = (line: number, message: string) => problems.push({ file, line, message });
   const { lines } = readLines(text);
 
-  const appliesTo = lines[0]?.text === '---' && lines[2]?.text === '---' ? /^applies_to: (\S.*)$/.exec(lines[1]!.text)?.[1]?.trim() ?? null : null;
-  if (!appliesTo) report(1, 'The file must start with a header holding only "applies_to: <technology>".');
+  const header = lines[0]?.text === '---' && lines[2]?.text === '---' ? /^applies_to: (\S.*)$/.exec(lines[1]!.text)?.[1] : undefined;
+  const names = header?.split(',').map((name) => name.trim()) ?? [];
+  if (names.includes('')) report(2, 'A name between commas is missing.');
+  const appliesTo = names.filter((name) => name);
+  if (!header) report(1, 'The file must start with a header holding only "applies_to: <technology>".');
 
   const sections = new Map<string, { line: number; count: number }>();
   const ids: string[] = [];
   let section: string | null = null;
   let titles = 0;
-  for (const { text: content, number, isCode } of lines.slice(appliesTo ? 3 : 0)) {
+  for (const { text: content, number, isCode } of lines.slice(header ? 3 : 0)) {
     if (!content.trim()) continue;
     if (isCode) {
       if (!ids.length && FENCE.test(content)) report(number, 'A code block must come after a rule.');
@@ -183,10 +186,10 @@ function checkLinks(folder: string, texts: Map<string, string>): Problem[] {
  *
  * @param root - The folder that holds every technology.
  * @param folder - The technology's folder name.
- * @returns The technology it applies to and the problems.
+ * @returns The technologies it applies to and the problems.
  * @throws When a file cannot be read.
  */
-async function checkTechnology(root: string, folder: string): Promise<{ appliesTo: string | null; problems: Problem[] }> {
+async function checkTechnology(root: string, folder: string): Promise<Review> {
   const problems: Problem[] = [];
   const report = (file: string, message: string, line = 1) => problems.push({ file, line, message });
   if (!SHORT_NAME.test(folder)) report(folder, 'The folder name must be lowercase words joined by hyphens.');
@@ -202,12 +205,13 @@ async function checkTechnology(root: string, folder: string): Promise<{ appliesT
   const text = texts.get(REVIEW);
   if (text === undefined) {
     report(`${folder}/${REVIEW}`, 'The file is missing.');
-    return { appliesTo: null, problems };
+    return { appliesTo: [], problems };
   }
 
   const review = parseReview(`${folder}/${REVIEW}`, text);
   problems.push(...review.problems);
-  if (review.appliesTo && (folder === GENERAL) !== (review.appliesTo === EVERYTHING)) {
+  const isWrong = folder === GENERAL ? review.appliesTo.some((name) => name !== EVERYTHING) : review.appliesTo.includes(EVERYTHING);
+  if (isWrong) {
     report(`${folder}/${REVIEW}`, `Only "${GENERAL}" applies to "${EVERYTHING}", and it applies to nothing else.`, 2);
   }
   return { appliesTo: review.appliesTo, problems };
@@ -232,10 +236,11 @@ export async function checkCollection(root: string): Promise<Problem[]> {
     }
     const { appliesTo, problems: found } = await checkTechnology(root, entry.name);
     problems.push(...found);
-    if (!appliesTo) continue;
-    const owner = owners.get(appliesTo.toLowerCase());
-    if (owner) problems.push({ file: `${entry.name}/${REVIEW}`, line: 2, message: `"${appliesTo}" already has rules in "${owner}".` });
-    else owners.set(appliesTo.toLowerCase(), entry.name);
+    for (const name of appliesTo) {
+      const owner = owners.get(name.toLowerCase());
+      if (!owner) owners.set(name.toLowerCase(), entry.name);
+      else problems.push({ file: `${entry.name}/${REVIEW}`, line: 2, message: owner === entry.name ? `"${name}" is named twice.` : `"${name}" already has rules in "${owner}".` });
+    }
   }
   return problems;
 }
