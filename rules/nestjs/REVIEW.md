@@ -4,86 +4,84 @@ applies_to: NestJS
 # NestJS
 
 ## Folder structure
-- **default-layout**: Without a layout of its own, a project follows this. A small module may stay flat.
+- **default-layout**: Each feature has one folder under `src/`, as `nest g resource` creates it:
 
 ```text
 src/
   main.ts
   app.module.ts
-  config/            settings, checked at startup
-  common/            guards, filters, pipes and interceptors used by many modules
-  database/
-  modules/
-    orders/
-      orders.module.ts
-      controllers/   HTTP only
-      consumers/     one message type each
-      services/      business rules
-      repositories/  database access
-      dto/           request and response shapes
-      entities/
-      errors/
-      types/
-      constants/
+  cats/
+    cats.module.ts
+    cats.controller.ts
+    cats.controller.spec.ts
+    cats.service.ts
+    cats.service.spec.ts
+    dto/
+      create-cat.dto.ts
+      update-cat.dto.ts
+    entities/
+      cat.entity.ts
+test/
+  app.e2e-spec.ts
 ```
 
-- **module-per-domain**: A module owns one business area. A file belongs to the module whose data it works on.
-- **export-services-only**: A module exports services, never repositories. Other modules inject the service.
-- **thin-controllers**: A controller reads the request, calls one service method and returns. Rules, queries and data shaping live elsewhere.
-- **services-without-http**: Services do not use the request, the response or status codes, so consumers and jobs can call them too.
-- **repository-only-queries**: Only repositories use the ORM. Each owns one table or one closely tied group, and holds no business rules.
-- **thin-consumers**: A consumer or job checks its input and calls a service, as a controller does.
-- **circular-modules**: A new `forwardRef()` usually means shared logic belongs in a third module.
+- **feature-modules**: A controller and the services it needs belong to one feature module, not to `AppModule`.
+- **small-exports**: A module exports only the providers others need. Other modules import the module, and never list its providers as their own, which creates a second instance.
+- **thin-controllers**: Controllers handle requests and responses. Business logic lives in providers.
+- **no-barrels**: Modules and providers are not imported through an `index.ts`, above all from the same folder. It can cause circular dependencies.
+- **circular-dependencies**: These are avoided where possible. `forwardRef()` is a last resort.
 
 ## Naming
-- **file-suffixes**: Files say their role: `orders.controller.ts`, `create-order.dto.ts`, `order.entity.ts`, `order-not-found.error.ts`.
-- **class-names**: Classes match their file: `OrdersController`, `CreateOrderDto`, `OrderResponseDto`.
-- **route-names**: Routes are plural nouns with hyphens, such as `/orders/:orderId/refunds`. The HTTP method is the verb.
-- **find-or-get**: `find...` returns `null` when nothing matches, and `get...` throws.
-- **event-names**: Events are facts in the past tense, such as `order.placed`.
+- **file-names**: Files are `<name>.<type>.ts` with hyphens: `cats.controller.ts`, `create-cat.dto.ts`, `jwt-auth.guard.ts`, `http-exception.filter.ts`.
+- **class-names**: Classes are `PascalCase` and end in their type: `CatsController`, `CatsService`, `CreateCatDto`, `RolesGuard`. An entity is singular with no suffix: `Cat`.
+- **method-names**: Resource methods follow the generator: `create`, `findAll`, `findOne`, `update` and `remove`.
+- **route-names**: The controller sets the path, in the plural: `@Controller('cats')`. The HTTP method is the verb.
 
 ## Coding style
-- **constructor-injection**: Dependencies arrive through the constructor as `private readonly`, never with `new` or `ModuleRef` without a reason.
-- **typed-config**: Settings come from the config module and are checked at startup. No other file reads `process.env`.
-- **injection-tokens**: Tokens for custom providers are named constants or symbols, not repeated text.
-- **use-the-right-layer**: Access belongs in guards, input checks in pipes, response changes in interceptors and error mapping in filters.
-- **nest-logger**: Logging uses the project's logger with the class name, not `console`.
+- **constructor-injection**: Dependencies come through the constructor, not from `new`. Property injection is only for classes that extend another.
+- **standard-responses**: Handlers return a value and Nest sends it. `@Res()` turns off interceptors and `@HttpCode()`, unless `passthrough: true` is set.
+- **right-building-block**: Guards decide access, pipes validate and convert, interceptors change results, and exception filters shape errors.
+- **config-service**: Settings come from `ConfigService` and are validated at startup. Only configuration files read `process.env`.
+- **nest-logger**: Classes use Nest's `Logger` with their name, `new Logger(CatsService.name)`, not `console`.
 
 ## Models
 - **validated-input**: Every body, query and parameter is validated: a DTO class with decorators under `ValidationPipe`, or a schema under `StandardSchemaValidationPipe`. `ValidationPipe` skips interfaces and DTOs imported with `import type`.
 - **nested-validation**: In DTO classes, nested objects and arrays have `@ValidateNested()` and `@Type()`, or their fields are not checked.
-- **extra-fields**: With `ValidationPipe`, `whitelist: true` removes fields the DTO does not list. Without it, callers can set columns such as `role`.
-- **converted-params**: Route and query values arrive as text. Convert them with `ParseIntPipe`, `ParseUUIDPipe` or the validation pipe.
-- **update-dtos**: An update DTO uses `PartialType` or `PickType`, rather than copying the fields.
-- **response-dtos**: Endpoints return a response shape, not an entity. `@Exclude()` works only with `ClassSerializerInterceptor` and on class instances, not plain or spread objects.
+- **extra-fields**: `ValidationPipe` with `whitelist: true` removes fields the DTO does not list. Without it, callers can set fields such as `role`.
+- **converted-params**: Route and query values arrive as text. Convert them with `ParseIntPipe`, `ParseUUIDPipe` or `transform: true`.
+- **mapped-types**: An update DTO uses `PartialType`, `PickType` or `OmitType`, rather than copying the fields.
+- **hidden-fields**: Private fields such as a password never leave the API. `@Exclude()` works only with `ClassSerializerInterceptor` and on class instances, not plain or spread objects.
 
 ## Errors
-- **domain-errors**: Services throw errors in business terms, such as `OrderNotFoundError`. One exception filter turns them into HTTP responses.
-- **right-status**: 400 for invalid input, 401 for not signed in, 403 for not allowed, 404 for missing, 409 for a conflict. Never 200 with an error inside.
-- **same-error-shape**: Every error response has the same fields, including a stable code.
-- **unknown-errors**: The filter logs an unknown error with its cause and returns a plain 500.
+- **built-in-exceptions**: Expected failures throw Nest's own exceptions, such as `NotFoundException` or `ConflictException`, not a plain `Error`, which becomes a 500.
+- **custom-exceptions**: A custom exception extends `HttpException`, so Nest recognises it.
+- **no-needless-catch**: Handlers let exceptions reach the exceptions layer. A `catch` that turns a known exception into another status hides the real one.
+- **keep-the-cause**: A replaced error is passed as `{ cause: error }`. It is logged, but not sent to the client.
+- **filter-order**: A filter that catches everything is declared before more specific ones.
 - **background-errors**: `@Cron()` and `@OnEvent()` failures reach no caller, and by default are at most logged. Work that matters is retried or recorded.
 
 ## Parallel work
 - **shared-state**: Providers are shared by all requests, so they never keep one request's data in a field.
-- **outside-transaction**: Inside a transaction callback, every write uses the transaction's own client. An injected repository writes outside it.
-- **events-after-commit**: Events and jobs are sent after the transaction commits, or through an outbox.
+- **outside-transaction**: Inside a transaction, every write uses its query runner, manager or client. An injected repository writes outside it.
+- **released-query-runner**: A `QueryRunner` rolls back on failure and is released in `finally`.
 - **repeated-cron**: `@Cron()` runs in every copy of the app. Work that must happen once takes a lock, and `waitForCompletion` stops a slow run overlapping the next.
-- **request-scope**: A request-scoped provider makes everything that injects it request-scoped too. `AsyncLocalStorage` usually avoids it.
+- **request-scope**: A request-scoped provider makes everything that injects it request-scoped too. Use it only when needed.
 
 ## Reliability
-- **clean-shutdown**: `onModuleDestroy` runs on `SIGTERM` only after `enableShutdownHooks()`. Consumers stop, finish their work, then close.
+- **clean-shutdown**: `onModuleDestroy` runs on `SIGTERM` only after `enableShutdownHooks()`.
+- **no-synchronize**: TypeORM's `synchronize: true` is never used in production, where it can lose data. Use migrations.
 - **hybrid-app**: Microservice handlers skip global guards, pipes and filters unless `inheritAppConfig` is set. Register the global ones before `connectMicroservice()`.
 
 ## Security
-- **guarded-routes**: Every route is guarded, or marked public on purpose. A global guard with a `@Public()` decorator is safest.
-- **owner-check**: A route with an account or tenant id checks that the caller belongs to it. Being signed in is not enough.
-- **rate-limits**: Sign-in, password reset and code checks have a stricter rate limit.
-- **safe-bootstrap**: Security headers are on, and CORS lists allowed origins, never `*` with credentials.
+- **guarded-routes**: Every route is guarded, or marked public on purpose, for example with a global guard and `@Public()`.
+- **global-guard-injection**: A global guard that needs injection is registered with `APP_GUARD`. `useGlobalGuards()` cannot inject.
+- **rate-limits**: Sign-in, password reset and code checks are rate limited.
+- **safe-bootstrap**: Helmet is on, and CORS lists allowed origins.
 
 ## Testing
-- **unit-services**: Services are tested with fake repositories.
+- **testing-module**: Tests that need injection use `Test.createTestingModule()` and replace dependencies with `overrideProvider()` or a mock.
+- **test-files**: Unit tests sit beside the class as `*.spec.ts`. End-to-end tests are in `test/` as `*.e2e-spec.ts`.
 - **request-tests**: Guards, pipes and filters are tested with real HTTP requests. Calling a controller method directly skips them.
 
 ## Skip
-- **decorator-order**: The order of decorators that do not affect each other, such as Swagger ones.
+- **extra-layers**: Missing repository classes, or missing `controllers/` and `services/` folders. Nest does not ask for them.

@@ -6,19 +6,21 @@ Code review rules for languages, frameworks, databases and queues, written for t
 
 ## Rules
 
-| Folder | Applies to |
-| --- | --- |
-| [general](rules/general/REVIEW.md) | Every project |
-| [typescript](rules/typescript/REVIEW.md) | TypeScript |
-| [nestjs](rules/nestjs/REVIEW.md) | NestJS |
-| [postgresql](rules/postgresql/REVIEW.md) | PostgreSQL |
-| [rabbitmq](rules/rabbitmq/REVIEW.md) | RabbitMQ |
+| Folder | Applies to | Standard it follows |
+| --- | --- | --- |
+| [general](rules/general/REVIEW.md) | Every project | [Google's review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html), [OWASP cheat sheets](https://cheatsheetseries.owasp.org/) |
+| [typescript](rules/typescript/REVIEW.md) | TypeScript | [TypeScript handbook](https://www.typescriptlang.org/docs/handbook/intro.html) and its [do's and don'ts](https://www.typescriptlang.org/docs/handbook/declaration-files/do-s-and-don-ts.html). It sets no naming style, so [Google's TypeScript guide](https://google.github.io/styleguide/tsguide.html) fills that in |
+| [nestjs](rules/nestjs/REVIEW.md) | NestJS | [NestJS documentation](https://docs.nestjs.com/first-steps) and the files `nest g resource` [creates](https://docs.nestjs.com/recipes/crud-generator) |
+| [postgresql](rules/postgresql/REVIEW.md) | PostgreSQL | [PostgreSQL documentation](https://www.postgresql.org/docs/current/) and the wiki's [Don't Do This](https://wiki.postgresql.org/wiki/Don't_Do_This) |
+| [rabbitmq](rules/rabbitmq/REVIEW.md) | RabbitMQ | RabbitMQ's [production](https://www.rabbitmq.com/docs/production-checklist) and [reliability](https://www.rabbitmq.com/docs/reliability) guides |
 
 Each folder has one `REVIEW.md`, organised by topic: folder structure, naming, coding style, models, errors, parallel work, reliability, security, performance and testing.
 
 `general` holds what is true everywhere. The others add only what is special to that technology.
 
-The conventions are defaults. If your project already does something another way, your project wins.
+The rules follow each technology's official standard, not one team's habits. Where there is no standard, such as a folder structure for PostgreSQL, they say so or say nothing.
+
+If your project does something another way, your project wins. Put its own conventions in its own `REVIEW.md`, as shown below.
 
 ## Configure the rules for your project
 

@@ -4,22 +4,22 @@ applies_to: everything
 # General
 
 ## Before reporting
-- **project-first**: The project's written rules and existing conventions win over every default here. Look at two or three similar files before calling something wrong.
+- **project-first**: The project's written rules and existing conventions win over every default. Look at two or three similar files before calling something wrong.
+- **standard-second**: Where the project has no convention, the standard of its framework, language or database applies, then these general rules.
 - **worst-first**: Lost data, security holes and outages come before conventions. A broken convention is low severity.
 - **report-once**: Report a convention broken in many places once, and list the places.
 - **changed-code-only**: Judge the lines the change adds or touches. Do not ask for old code to be rewritten.
 
 ## Folder structure
-- **group-by-feature**: Code is grouped by feature, such as `orders`, then by kind inside it. A new file goes where similar files already are.
-- **clear-layers**: Entry points translate requests, business code makes decisions, and data access reads and writes. None does another's job.
-- **feature-boundary**: A feature uses another through its public service, never its tables, data access or internal files.
-- **no-cycles**: Two features do not depend on each other. What both need moves to a third place.
-- **shared-by-two**: Code moves to a shared folder once two features use it. No `utils` or `helpers` file collects unrelated things.
+- **expected-place**: A new file goes where similar files already are, or where the framework's documentation or generator puts it.
+- **thin-entry-points**: Code that receives a request, message or command hands over to business code, and does not hold the rules itself.
+- **public-interface**: One part of the system uses another through what it offers publicly, not its internal files.
+- **no-cycles**: Two parts do not depend on each other. What both need moves to a third place.
 - **one-responsibility**: A file, class or function has one job. If describing it needs "and", suggest how to split it.
 
 ## Naming
 - **clear-names**: A name says what something is or does without reading the body. A longer exact name beats a short vague one, such as `data`, `item`, `process`, `handleThing` or `manager`.
-- **verb-first-functions**: Functions start with a verb: `calculateTotal`, not `total`. Values and classes are nouns, and lists are plural.
+- **verb-first-functions**: Functions start with a verb: `calculateTotal`, not `total`, in the letter case of the language. Values and classes are nouns, and lists are plural.
 - **yes-no-names**: Booleans read as a yes or no question, without a negative: `isActive`, `hasAccess`, not `notDisabled`.
 - **units-in-names**: A number with a unit says so: `timeoutMs`, `amountCents`, `sizeBytes`.
 - **one-word-per-idea**: One idea has one name in code, database, API and messages. `customer` is not also `client` and `user`.

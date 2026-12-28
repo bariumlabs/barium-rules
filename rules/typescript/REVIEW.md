@@ -4,37 +4,23 @@ applies_to: TypeScript
 # TypeScript
 
 ## Folder structure
-- **default-layout**: Without a framework or a layout of its own, a project follows this:
-
-```text
-src/
-  main.ts            starts the app, holds no logic
-  config/            reads and checks settings once
-  shared/            used by two or more features
-  features/
-    orders/
-      index.ts            what other features may import
-      order.service.ts
-      order.repository.ts
-      order.types.ts
-      order.errors.ts
-```
-
-- **public-entry**: Other features import from a feature's `index.ts`. Files inside the feature import each other directly, since going through `index.ts` creates import cycles.
-- **tests-in-one-place**: Tests sit beside the code or in a `test/` folder that mirrors `src/`, not both.
+- **source-and-output**: Source is in `src/` and compiled files in a separate `outDir`, such as `dist/`, which is not committed. TypeScript sets no other layout, so follow the framework or the project.
+- **modules-not-namespaces**: Code is shared with `import` and `export`, not `namespace`.
 
 ## Naming
-- **file-names**: Files are lowercase with hyphens, and named after what they export: `order-total.ts` for `calculateOrderTotal`.
-- **letter-case**: Types and classes are `PascalCase`, functions and variables `camelCase`, and fixed constants `UPPER_SNAKE_CASE`.
-- **no-type-prefixes**: No `IUser`, `TUser` or `UserInterface`. The type is `User`.
-- **schema-names**: A schema and its type share a name: `orderSchema` and `Order`.
+- **letter-case**: Types, classes, interfaces and enums are `PascalCase`. Variables, functions and properties are `camelCase`. Fixed module-level constants are `CONSTANT_CASE`.
+- **no-prefixes**: No `IUser` for interfaces and no `_` before private members.
+- **no-type-in-name**: A name does not repeat its type, such as `nameString` or `userInterface`.
+- **type-parameters**: A type parameter is one capital letter or a `PascalCase` name: `T` or `TItem`.
+- **file-names**: File names follow one style across the project. TypeScript does not set one.
 
 ## Coding style
 - **strict-settings**: `strict` stays on. A change does not loosen the compiler, and `@ts-expect-error` with a reason replaces `@ts-ignore`.
-- **named-exports**: Modules use named exports, so a name is the same everywhere. Files a framework needs as defaults are fine.
-- **exported-return-types**: Exported functions state their return type, so a change cannot alter it unnoticed.
-- **await-over-then**: `async` and `await` are used rather than `.then()` chains, and not mixed with them.
-- **functions-first**: A class holds state or is needed by the framework. Otherwise a function is enough.
+- **named-exports**: Named exports are preferred, so a name is the same everywhere. Files a framework needs as defaults are fine.
+- **no-container-classes**: A class with only static members is replaced by exported functions and constants.
+- **primitive-types**: Types are `string`, `number` and `boolean`, never `String`, `Number`, `Boolean` or `Object`.
+- **simple-signatures**: Optional parameters or a union are used instead of overloads that differ in one argument. Where overloads are needed, the most specific comes first.
+- **await-over-then**: `async` and `await` are used rather than long `.then()` chains.
 - **falsy-values**: `||` and truthiness checks do not treat a valid `0`, `''` or `false` as missing. Use `??`.
 - **shared-mutation**: A function does not change its arguments. `sort`, `reverse` and `splice` change the original, so copy first or use `toSorted`.
 
@@ -44,20 +30,18 @@ src/
 - **hidden-mismatch**: When `as` or `!` hides a possible mismatch, name the value that breaks it.
 - **tagged-unions**: Variants are a union with a shared `type` or `status` field, not one type with many optional fields.
 - **new-cases**: A new union member is handled everywhere. A `never` check makes a missed one fail to compile, while `default` hides it.
-- **unions-over-enums**: Fixed values are a string union or an `as const` object, unless the project uses `enum`.
+- **no-const-enums**: A shared or published module does not export a `const enum`, which breaks under `isolatedModules`.
 - **derived-types**: A type that follows another is derived with `Pick`, `Omit` or the schema, not copied.
 - **readonly-data**: Shared settings and lists that must not change are `readonly`.
-- **null-or-undefined**: The project uses one of them for "no value", and converts at the edges.
 - **missing-item**: Reading an array item or record key handles its absence, since the type often claims it is there.
 - **unsafe-numbers**: Money is never a fractional `number`, and ids above 2^53 stay `string` or `bigint`.
 
 ## Errors
-- **error-classes**: Expected failures are classes that extend `Error`, with a `code` callers can check. Nobody matches on message text.
+- **error-classes**: A failure callers must recognise is a class that extends `Error`. Nobody matches on message text.
 - **throw-errors-only**: Only `Error` objects are thrown. Wrapping passes `{ cause: error }`.
 - **narrow-the-catch**: A caught value is `unknown`. Check it with `instanceof`, handle what is expected and throw the rest again.
 - **await-inside-try**: `return await` is needed inside `try`, or the `catch` never sees the failure.
 - **lost-promises**: Every promise is awaited, returned or given a `catch`. An unhandled rejection stops a Node process.
-- **one-error-style**: A module either throws or returns a result object, not both.
 
 ## Parallel work
 - **parallel-calls**: Independent calls use `Promise.all`. It fails on the first error while the others keep running, so use `Promise.allSettled` when each result matters.
@@ -77,5 +61,5 @@ src/
 - **awaited-assertions**: Assertions on promises, such as `rejects`, are awaited, or the test always passes.
 
 ## Skip
-- **type-or-interface**: The choice between `type` and `interface`.
+- **type-or-interface**: The choice between `type` and `interface`, or between `enum`, a union and an `as const` object. All are standard.
 - **inferred-locals**: Missing types on local variables.

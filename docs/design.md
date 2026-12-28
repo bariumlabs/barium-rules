@@ -51,7 +51,8 @@ applies_to: RabbitMQ
 - Each rule has a short id. It is used to turn the rule off or replace it.
 - Rules are grouped by topic, from a fixed list of sections: folder structure, naming, coding style, models, errors, parallel work, reliability, security, performance and testing. `CONTRIBUTING.md` describes each.
 - `general` holds what is true everywhere. Other files add only what is special to that technology.
-- Conventions are defaults: the project's own way wins, and a broken convention is low severity.
+- Conventions follow the technology's official standard, never one team's habits. `README.md` links each standard.
+- The project's own way wins over them, and a broken convention is low severity.
 - A code block may follow a rule, to show a folder layout.
 - At most 60 rules and 1,200 words per file. Leave out what a formatter or common linter catches.
 

@@ -3,33 +3,19 @@ applies_to: RabbitMQ
 ---
 # RabbitMQ
 
-## Folder structure
-- **default-layout**: Without a layout of its own, messaging code follows this:
-
-```text
-messaging/           connection, publisher, and all exchanges, queues and bindings
-orders/
-  events/            the messages orders publishes: name, version and schema
-  consumers/         one file per message type handled
-```
-
-- **one-place-for-queues**: Exchanges, queues and bindings are declared in one place, not again in each consumer.
-- **one-message-per-consumer**: A consumer handles one message type and has its own queue. Two services never share a queue to receive the same event.
-- **thin-consumers**: A consumer checks the message, calls a service and acknowledges. Business rules live in the service.
-
 ## Naming
-- **event-or-command**: An event is a fact in the past tense, such as `order.placed`. A command is an order to one receiver, such as `invoice.send`.
-- **exchange-names**: An exchange is named after the service that owns it, such as `orders.events`.
-- **queue-names**: A queue is named after who reads it and why, such as `billing.order-placed`.
-- **failure-queue-names**: Retry and dead letter queues add a suffix, such as `billing.order-placed.retry` and `.dead`.
-- **names-as-constants**: These names are shared constants. A typing mistake in a routing key loses messages silently.
+- **routing-key-words**: On a topic exchange, routing keys are words joined by dots, from general to specific, such as `orders.eu.created`. `*` matches one word, and `#` matches zero or more.
+- **reserved-names**: Queues and exchanges do not start with `amq.`, which is reserved.
+- **name-length**: Queue names and routing keys stay within 255 bytes.
+- **project-names**: Other naming follows the project. RabbitMQ sets no standard.
 
 ## Coding style
-- **shared-publisher**: Messages go through one publisher that adds ids, confirms and persistence, not through raw channel calls.
-- **explicit-options**: `durable`, `persistent`, `prefetch` and acknowledgement are set on purpose, not left to client defaults.
+- **push-not-poll**: Consumers subscribe with `basic.consume`. Fetching with `basic.get` in a loop is wasteful.
+- **settings-by-policy**: TTLs, length limits and dead lettering are set by policy, not fixed in code as `x-arguments`, so they can change without deleting the queue.
+- **matching-declarations**: Everything that declares a queue or exchange uses the same options, or the declaration fails.
 
 ## Models
-- **message-envelope**: Every message has a unique id, type, version, time and correlation id.
+- **standard-properties**: Messages use the built-in properties: `message_id`, `type`, `timestamp`, `content_type`, and `correlation_id` for replies. The body does not repeat them.
 - **checked-messages**: The consumer validates a message before using it, like any outside input.
 - **compatible-changes**: Fields are only added, as optional. Removing or changing one needs a new version, handled beside the old until no old messages remain.
 - **small-messages**: A message carries ids and the facts needed, not whole records or files. Large content is stored elsewhere.
@@ -52,9 +38,8 @@ orders/
 ## Reliability
 - **publish-after-commit**: A message is not sent before the database commits, and a crash between the two does not lose it. An outbox table solves both.
 - **confirmed-publish**: Messages that matter wait for a publisher confirm before being marked as sent.
-- **survives-restart**: Surviving a broker restart needs a durable queue and persistent messages. Losing a server needs a quorum queue.
+- **survives-restart**: Surviving a broker restart needs a durable queue and persistent messages. Losing a server needs a replicated queue, such as a quorum queue.
 - **unroutable-messages**: A message that matches no queue is dropped silently unless it is `mandatory` or the exchange has an alternate.
-- **changed-queue**: Declaring an existing queue with different arguments fails. Set limits and TTLs by policy, or make a new queue.
 - **long-work**: Work longer than the acknowledgement timeout, 30 minutes by default, is delivered again. From RabbitMQ 4.3 this covers only quorum queues.
 - **long-lived-connections**: Connections and channels are opened once and reused, not per message. Publishers and consumers use separate connections.
 - **lost-connection**: The app reconnects, declares and subscribes again. Some clients, such as `amqplib`, do this only when asked.
@@ -63,7 +48,8 @@ orders/
 
 ## Security
 - **private-messages**: Messages carry no passwords, tokens or codes, and personal data only when needed. Everyone with access to the queue can read them.
-- **own-account**: Each service has its own user, limited to its exchanges and queues. `guest` is never used outside development.
+- **own-account**: Each application has its own user with only the permissions it needs, and `guest` is deleted in production. Separate systems use separate virtual hosts.
+- **encrypted-traffic**: Connections across a network use TLS.
 
 ## Testing
 - **delivery-tests**: Tests cover a repeated message, an invalid one, and one that fails until it is dead-lettered.

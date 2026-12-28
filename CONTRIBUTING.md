@@ -9,7 +9,8 @@ Change one technology per pull request.
 - It can be checked by reading code. "Write clean code" cannot.
 - It is not already in `general`. A technology file adds only what is special to it.
 - It says what to check in one or two plain sentences, with the reason if it is not obvious.
-- It suits most projects. Where good projects differ, give one default and say when it does not apply. Rules for one team belong in that project's own `REVIEW.md`.
+- It follows the technology's official documentation, style guide or generator. Without one, use what its community widely agrees on, or leave the rule out.
+- It is not one team's habit, however good. Those belong in that project's own `REVIEW.md`. For example, NestJS does not ask for repository classes, so no rule here does.
 - It is correct today. Link to the official documentation in the pull request.
 
 ## Add a rule
