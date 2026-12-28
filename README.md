@@ -6,7 +6,7 @@ Code review rules for backends, frontends, languages, frameworks, databases and 
 
 ## Rules
 
-| Folder | Applies to | Standard it follows |
+| Folder | For | Standard it follows |
 | --- | --- | --- |
 | [general](rules/general/REVIEW.md) | Every project | [Google's review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html), [OWASP cheat sheets](https://cheatsheetseries.owasp.org/) |
 | [backend](rules/backend/REVIEW.md) | Any server, in any language | [HTTP](https://www.rfc-editor.org/rfc/rfc9110.html), [Twelve-Factor App](https://12factor.net/) and OWASP's [REST](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html) and [access](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) guides |

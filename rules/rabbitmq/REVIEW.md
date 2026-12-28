@@ -1,5 +1,5 @@
 ---
-applies_to: RabbitMQ
+for: RabbitMQ
 ---
 # RabbitMQ
 

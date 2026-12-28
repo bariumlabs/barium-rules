@@ -56,7 +56,7 @@ A code block after a rule can show a folder layout. A file holds at most 60 rule
 
    ```markdown
    ---
-   applies_to: Next.js
+   for: Next.js
    ---
    # Next.js
 

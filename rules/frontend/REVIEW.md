@@ -1,5 +1,5 @@
 ---
-applies_to: frontend
+for: frontend
 ---
 # Frontend
 

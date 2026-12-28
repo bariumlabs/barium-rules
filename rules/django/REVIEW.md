@@ -1,5 +1,5 @@
 ---
-applies_to: Django
+for: Django
 ---
 # Django
 

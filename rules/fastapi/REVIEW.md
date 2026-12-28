@@ -1,5 +1,5 @@
 ---
-applies_to: FastAPI
+for: FastAPI
 ---
 # FastAPI
 

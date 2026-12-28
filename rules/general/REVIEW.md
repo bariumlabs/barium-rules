@@ -1,5 +1,5 @@
 ---
-applies_to: everything
+for: everything
 ---
 # General
 

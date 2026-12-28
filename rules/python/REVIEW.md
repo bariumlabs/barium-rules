@@ -1,5 +1,5 @@
 ---
-applies_to: Python
+for: Python
 ---
 # Python
 

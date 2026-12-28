@@ -1,5 +1,5 @@
 ---
-applies_to: gorilla/mux
+for: gorilla/mux
 ---
 # gorilla/mux
 

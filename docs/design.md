@@ -45,7 +45,7 @@ README.md  CONTRIBUTING.md  LICENSE
 
 ```markdown
 ---
-applies_to: RabbitMQ
+for: RabbitMQ
 ---
 # RabbitMQ
 
@@ -59,7 +59,7 @@ applies_to: RabbitMQ
 - **small-delays**: Tuning prefetch without a measured problem.
 ```
 
-- `applies_to` is the exact name `barium` detects, such as `Next.js` or `C#`, so folder names stay simple (`nextjs`, `csharp`). It can list several, separated by commas: `sql` covers every SQL database, and a rule for only one starts with its name. `general` uses `everything`. `backend` and `frontend` use their own names, and "Loading and versions" says when they apply.
+- `for` is the exact name `barium` detects, such as `Next.js` or `C#`, so folder names stay simple (`nextjs`, `csharp`). It can list several, separated by commas: `sql` covers every SQL database, and a rule for only one starts with its name. `general` uses `everything`. `backend` and `frontend` use their own names, and "Loading and versions" says when they apply.
 - Each rule has a short id. It is used to turn the rule off or replace it.
 - Rules are grouped by topic, from a fixed list of sections: folder structure, naming, coding style, models, constraints, errors, parallel work, reliability, security, performance, accessibility and testing. `CONTRIBUTING.md` describes each.
 - `general` holds what is true everywhere. `backend` and `frontend` hold the basics of each, in any language or framework. A technology's own rules win over them. Other files add only what is special to that technology.
@@ -100,7 +100,7 @@ off: [typescript, sql/index-foreign-keys]
 
 What `barium-cli` needs later:
 
-1. Match each name in `applies_to` against the detected technologies, leaving out development-only ones. Load a file once, even when several names match. Load a language only when the change touches its files.
+1. Match each name in `for` against the detected technologies, leaving out development-only ones. Load a file once, even when several names match. Load a language only when the change touches its files.
    `barium` must first learn to detect these:
    - `gorilla/mux`: the Go module `github.com/gorilla/mux`.
    - `Bun`: a `bun.lock` or `bun.lockb` file, or the npm package `@types/bun`.

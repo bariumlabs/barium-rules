@@ -1,5 +1,5 @@
 ---
-applies_to: TypeScript
+for: TypeScript
 ---
 # TypeScript
 

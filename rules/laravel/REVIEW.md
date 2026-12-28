@@ -1,5 +1,5 @@
 ---
-applies_to: Laravel
+for: Laravel
 ---
 # Laravel
 

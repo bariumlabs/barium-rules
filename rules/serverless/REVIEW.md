@@ -1,5 +1,5 @@
 ---
-applies_to: Serverless Framework
+for: Serverless Framework
 ---
 # Serverless Framework
 

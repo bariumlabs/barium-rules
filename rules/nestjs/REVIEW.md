@@ -1,5 +1,5 @@
 ---
-applies_to: NestJS
+for: NestJS
 ---
 # NestJS
 

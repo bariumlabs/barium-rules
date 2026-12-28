@@ -106,11 +106,11 @@ function parseReview(file: string, text: string): Review {
   const report = (line: number, message: string) => problems.push({ file, line, message });
   const { lines } = readLines(text);
 
-  const header = lines[0]?.text === '---' && lines[2]?.text === '---' ? /^applies_to: (\S.*)$/.exec(lines[1]!.text)?.[1] : undefined;
+  const header = lines[0]?.text === '---' && lines[2]?.text === '---' ? /^for: (\S.*)$/.exec(lines[1]!.text)?.[1] : undefined;
   const names = header?.split(',').map((name) => name.trim()) ?? [];
   if (names.includes('')) report(2, 'A name between commas is missing.');
   const appliesTo = names.filter((name) => name);
-  if (!header) report(1, 'The file must start with a header holding only "applies_to: <technology>".');
+  if (!header) report(1, 'The file must start with a header holding only "for: <technology>".');
 
   const sections = new Map<string, { line: number; count: number }>();
   const ids: string[] = [];

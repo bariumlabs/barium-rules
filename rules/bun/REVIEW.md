@@ -1,5 +1,5 @@
 ---
-applies_to: Bun
+for: Bun
 ---
 # Bun
 

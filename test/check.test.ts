@@ -7,7 +7,7 @@ import { test, type TestContext } from 'node:test';
 import { checkCollection, SECTIONS } from '../src/check.ts';
 
 const REVIEW = `---
-applies_to: RabbitMQ
+for: RabbitMQ
 ---
 # RabbitMQ
 
@@ -60,8 +60,8 @@ test('accepts a valid technology, with either kind of line ending', async (t) =>
 
 const RULE = '- **ack-after-work**: Acknowledge after the work is saved.';
 const REVIEW_CASES: [name: string, from: string, to: string, expected: string][] = [
-  ['a missing header', '---\napplies_to: RabbitMQ\n---\n', '', '1 The file must start with a header holding only "applies_to: <technology>".'],
-  ['an unknown header key', 'applies_to: RabbitMQ', 'applies: RabbitMQ', '1 The file must start with a header holding only "applies_to: <technology>".'],
+  ['a missing header', '---\nfor: RabbitMQ\n---\n', '', '1 The file must start with a header holding only "for: <technology>".'],
+  ['an unknown header key', 'for: RabbitMQ', 'applies: RabbitMQ', '1 The file must start with a header holding only "for: <technology>".'],
   ['a missing title', '# RabbitMQ\n', '', '1 The file needs one title, such as "# RabbitMQ".'],
   ['an unknown section', '## Skip', '## Ignore', '9 Unknown section "Ignore". CONTRIBUTING.md lists the sections.'],
   ['a repeated section', '## Skip', '## Errors', '9 The section "Errors" is repeated.'],
@@ -133,17 +133,17 @@ test('rejects a link on disk, which could lead anywhere', async (t) => {
 
 test('allows each technology once, and "everything" only for general', async (t) => {
   assert.deepEqual(await findProblems(t, { ...VALID, 'zebra/REVIEW.md': REVIEW }), ['zebra/REVIEW.md:2 "RabbitMQ" already has rules in "rabbitmq".']);
-  assert.deepEqual(await findProblems(t, changeReview('applies_to: RabbitMQ', 'applies_to: everything')), ['rabbitmq/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
+  assert.deepEqual(await findProblems(t, changeReview('for: RabbitMQ', 'for: everything')), ['rabbitmq/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
   assert.deepEqual(await findProblems(t, { 'general/REVIEW.md': REVIEW }), ['general/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
 });
 
 test('lets one file cover several technologies, each named once', async (t) => {
-  const several = REVIEW.replace('applies_to: RabbitMQ', 'applies_to: PostgreSQL, MySQL');
+  const several = REVIEW.replace('for: RabbitMQ', 'for: PostgreSQL, MySQL');
   assert.deepEqual(await findProblems(t, { 'sql/REVIEW.md': several }), []);
   assert.deepEqual(await findProblems(t, { 'mysql/REVIEW.md': REVIEW.replace('RabbitMQ', 'mysql'), 'sql/REVIEW.md': several }), ['sql/REVIEW.md:2 "MySQL" already has rules in "mysql".']);
-  assert.deepEqual(await findProblems(t, { 'sql/REVIEW.md': REVIEW.replace('applies_to: RabbitMQ', 'applies_to: MySQL, MySQL') }), ['sql/REVIEW.md:2 "MySQL" is named twice.']);
-  assert.deepEqual(await findProblems(t, { 'sql/REVIEW.md': REVIEW.replace('applies_to: RabbitMQ', 'applies_to: MySQL,, SQLite') }), ['sql/REVIEW.md:2 A name between commas is missing.']);
-  assert.deepEqual(await findProblems(t, { 'sql/REVIEW.md': REVIEW.replace('applies_to: RabbitMQ', 'applies_to: MySQL, everything') }), ['sql/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
+  assert.deepEqual(await findProblems(t, { 'sql/REVIEW.md': REVIEW.replace('for: RabbitMQ', 'for: MySQL, MySQL') }), ['sql/REVIEW.md:2 "MySQL" is named twice.']);
+  assert.deepEqual(await findProblems(t, { 'sql/REVIEW.md': REVIEW.replace('for: RabbitMQ', 'for: MySQL,, SQLite') }), ['sql/REVIEW.md:2 A name between commas is missing.']);
+  assert.deepEqual(await findProblems(t, { 'sql/REVIEW.md': REVIEW.replace('for: RabbitMQ', 'for: MySQL, everything') }), ['sql/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
 });
 
 test('reports an empty collection', async (t) => {

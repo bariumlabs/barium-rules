@@ -1,5 +1,5 @@
 ---
-applies_to: SQL, PostgreSQL, MySQL, MariaDB, SQLite, SQL Server
+for: SQL, PostgreSQL, MySQL, MariaDB, SQLite, SQL Server
 ---
 # SQL
 

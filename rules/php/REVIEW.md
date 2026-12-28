@@ -1,5 +1,5 @@
 ---
-applies_to: PHP
+for: PHP
 ---
 # PHP
 

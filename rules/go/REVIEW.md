@@ -1,5 +1,5 @@
 ---
-applies_to: Go
+for: Go
 ---
 # Go
 
