@@ -85,7 +85,8 @@ Rules cannot link to other files or websites. Each file must be complete.
 Follow the same steps, with these differences:
 
 - `for` is the architecture's name, such as `hexagonal architecture`. `barium` does not detect it, so a project turns it on with `add`.
-- The rules fit any language or framework, and name no folders the pattern itself does not require.
+- The rules fit any language or framework. An example folder layout is welcome, but say it is one example, since most patterns set no folder names.
+- The reviewer already knows the theory. Say how to spot the problem in changed code, what to suggest, and what is fine. Show a short wrong and right example for the rules that matter most.
 - Use the pattern's original source, and keep to what the main sources agree on.
 - "Skip" says what the architecture does not ask for, so a review does not push for more layers than the team wants.
 

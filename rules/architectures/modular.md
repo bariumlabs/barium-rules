@@ -4,50 +4,74 @@ for: modular architecture
 # Modular architecture
 
 ## Before reporting
-- **what-it-means**: One application, released as a whole, split into modules by business area. Services released separately follow the service-oriented rules.
-- **framework-modules**: A framework's module, such as in NestJS or Django, is not always a business module. Judge the limits the project sets.
+- **what-it-means**: One application, released as a whole, split into modules by business area. For services released separately, the service-oriented rules fit better.
+- **find-the-modules**: First work out what the modules are and what each makes public. A framework's module, such as in NestJS or Django, is not always a business module.
 - **new-code-first**: In a project still moving to this architecture, judge the code the change adds, not every old file it touches.
 
 ## Folder structure
-- **by-business-area**: Modules follow business areas, such as `orders` and `billing`, not technical kinds, such as `controllers` and `helpers`.
-- **public-part**: Each module has a small public part. Everything else is internal, and the language or a lint rule enforces that where it can:
+- **by-business-area**: Top folders are business areas, such as `orders` and `billing`, not kinds of code, such as `controllers` and `helpers`. One example:
 
 ```text
-orders/
-  index.ts        what other modules may use
-  internal/       everything else
-billing/
-  index.ts
-  internal/
+src/
+  orders/
+    index.ts        what other modules may use
+    internal/       everything else, including its tables
+  billing/
+    index.ts
+    internal/
+  shared/           money, dates, logging
 ```
 
-- **no-inside-imports**: A module imports only another's public part, never its internal files.
-- **no-cycles**: Modules do not depend on each other in a circle, directly or through a third. Move the shared idea, or use an event.
-- **small-shared-code**: Shared code is general, such as money or dates. Business rules in `shared` or `common` belong to a module.
+- **public-part-only**: Look at each new import between modules. It may reach only the other's public part. Suggest adding a small function there, not making the internal file public.
+
+```ts
+// Wrong: reaches inside another module
+import { InvoiceRepository } from '../billing/internal/invoice-repository';
+
+// Right: uses what billing offers
+import { createInvoice } from '../billing';
+```
+
+- **small-public-part**: The public part lists what others need. `export * from './internal'` makes everything public, so nothing can change safely.
+- **no-cycles**: If `orders` uses `billing`, then `billing` does not use `orders`, even through a third module. To break a circle, let one announce an event, pass in the needed data, or move the shared idea to its own module. A late import or `forwardRef` only hides it.
+- **small-shared-code**: `shared` holds general code with no business meaning. A rule about orders there belongs to `orders`. A change to `shared` that serves one module belongs in that module.
 
 ## Naming
-- **business-words**: Modules use the words the business uses. The same word can mean different things in two modules, so each keeps its own type.
+- **business-words**: Modules use the words the business uses, not `core`, `manager` or `misc`.
+- **same-word-twice**: A word can mean different things in two modules. A customer in `billing` has a tax number, and in `support` has tickets. Each keeps its own type, rather than sharing one large `Customer`.
 
 ## Models
-- **owned-data**: Each table has one module that writes to it. Other modules ask that module, and do not query or join its tables.
-- **shared-by-id**: Modules refer to each other's records by id, not by sharing database entities.
-- **small-public-types**: The public part returns its own simple types, so internal models can change freely.
+- **owned-tables**: Each table belongs to one module, and only that one reads or writes it. Look for queries, joins and ORM relations that reach another module's tables. Ask that module instead, or keep a copy of the few fields needed. Reports may read across modules through a view or read model made for that.
+
+```sql
+-- Wrong, inside orders: reads a table billing owns
+SELECT o.id, i.paid_at FROM orders o JOIN invoices i ON i.order_id = o.id;
+```
+
+- **linked-by-id**: A module stores another's id, not its database entity.
+- **own-public-types**: Public functions take and return simple types made for callers. Returning a database entity makes every column a promise, and lets callers change and save it.
+- **own-migrations**: A migration changes one module's tables. One that changes several shows that they are tied together.
 
 ## Errors
-- **public-errors**: Errors a caller must handle are part of the public part. Internal and database errors do not leak out.
+- **public-errors**: Errors a caller must handle are in the public part, such as `InvoiceAlreadyPaid`. A database or library error does not cross to another module.
 
 ## Parallel work
-- **changes-across-modules**: Work that spans modules has a clear plan for failure: one transaction on purpose, or events that are saved and retried.
-- **events-for-followups**: A module announces what happened, and others react. It does not call every module that might care.
-- **needed-now**: When the caller needs the answer, it calls the public part directly. An event would hide that.
+- **changes-across-modules**: When one action changes data in two modules, look for what happens if the second fails. Either both are in one transaction, chosen on purpose, or the first saves an event that is retried until the second succeeds.
+- **events-for-followups**: When a module calls three others only to tell them something happened, it announces `OrderPlaced`, and they react.
+- **calls-for-answers**: When the caller needs a result to go on, it calls the public part. Using an event and waiting for a reply hides the dependency.
+- **event-timing**: Know when listeners run. Inside the same transaction, a failed listener undoes the whole action. After the commit, a crash can lose the event unless it was saved.
 
 ## Security
-- **checks-kept**: A module's public part does not let a caller skip permission or owner checks without saying so.
+- **checks-kept**: A public function either checks permission and owner itself, or clearly says that the caller must. Look for new callers that assume the other side did it.
+
+## Performance
+- **no-calls-in-loops**: A public function that is called once per item needs a version that takes many ids.
 
 ## Testing
-- **module-alone**: A module is tested through its public part, with other modules replaced where that is simpler.
-- **checked-limits**: A test or lint rule fails when a module imports another's internals or a circle appears.
+- **through-the-public-part**: A module's tests use its public part, so its inside can change without breaking them.
+- **checked-limits**: A lint rule or test fails when a module imports another's internals, or a circle appears. Without one, limits fade. Suggest it once, not for every import.
 
 ## Skip
 - **split-into-services**: Asking to turn modules into separate services.
-- **small-modules**: Asking for a new module for a few lines, or for the same inner layers in every module.
+- **same-shape**: Asking every module to have the same inner layers. A small one can be a few files.
+- **new-module**: Asking for a new module for a few lines.
