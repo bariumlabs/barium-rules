@@ -16,18 +16,17 @@ Status: approved, 28 December 2026.
 
 ```
 rules/
-  general/      REVIEW.md  examples.md
-  typescript/   REVIEW.md  examples.md
-  nestjs/       REVIEW.md  examples.md
-  postgresql/   REVIEW.md  examples.md
-  rabbitmq/     REVIEW.md  examples.md
+  general/      REVIEW.md
+  typescript/   REVIEW.md
+  nestjs/       REVIEW.md
+  postgresql/   REVIEW.md
+  rabbitmq/     REVIEW.md
 src/            the format checker
 test/
 README.md  CONTRIBUTING.md  LICENSE
 ```
 
 - `REVIEW.md` is the only file loaded automatically.
-- `examples.md` is for contributors and testing. It is never sent in a review.
 - A technology can later add a detail file, such as `transactions.md`, linked from its `REVIEW.md` and opened only when needed. The first version has none.
 
 ## Format of a REVIEW.md
@@ -49,7 +48,7 @@ applies_to: RabbitMQ
 ```
 
 - `applies_to` is the exact name `barium` detects, such as `Next.js` or `C#`, so folder names stay simple (`nextjs`, `csharp`). `general` uses `everything`.
-- Each rule has a short id. It is used to turn the rule off, replace it, and link it to its example.
+- Each rule has a short id. It is used to turn the rule off or replace it.
 - At most 15 rules and 400 words per file. Leave out what a linter catches.
 
 ## Configuring rules
@@ -101,16 +100,15 @@ What `barium-cli` needs later:
 
 - a header, section or id is missing, unknown or repeated
 - a file is over its limits
-- a rule under "Always check" or "Only when it applies" has no example, or an example has no rule
 - a link leaves its folder or leads nowhere
 - a file has hidden text, such as HTML comments or invisible characters
 
-Each example shows a small change the rule should catch and one it should leave alone. The checker proves the format, not that a model catches the problem. Testing that costs money and needs `barium` to load the rules, so it comes later.
+The checker proves the format, not that a model catches the problem. Testing that costs money and needs `barium` to load the rules, so it comes later.
 
 The checker is TypeScript on Node 22.19+, run without a build step.
 
 ## Licence and contributing
 
 - MIT, for both the rules and the checker.
-- One technology per pull request. Each new rule needs an example and a line on why a linter cannot catch it.
+- One technology per pull request. Each new rule needs a line on why a linter cannot catch it.
 - A maintainer reads every rule change. "Skip" rules get extra care, since a bad one could hide a real problem.

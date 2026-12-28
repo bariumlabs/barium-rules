@@ -18,27 +18,7 @@ applies_to: RabbitMQ
 - **queue-names**: Queue naming style.
 `;
 
-const EXAMPLES = `# RabbitMQ examples
-
-## ack-after-work
-
-Catch:
-
-\`\`\`python
-## not a heading
-ack()
-save()
-\`\`\`
-
-Leave alone:
-
-\`\`\`python
-save()
-ack()
-\`\`\`
-`;
-
-const VALID = { 'rabbitmq/REVIEW.md': REVIEW, 'rabbitmq/examples.md': EXAMPLES };
+const VALID = { 'rabbitmq/REVIEW.md': REVIEW };
 
 /**
  * Writes a collection of rules to a temporary folder, removed when the test ends.
@@ -73,14 +53,9 @@ const changeReview = (from: string, to: string) => {
   return { ...VALID, 'rabbitmq/REVIEW.md': REVIEW.replace(from, to) };
 };
 
-const changeExamples = (from: string, to: string) => {
-  assert.ok(EXAMPLES.includes(from));
-  return { ...VALID, 'rabbitmq/examples.md': EXAMPLES.replace(from, to) };
-};
-
 test('accepts a valid technology, with either kind of line ending', async (t) => {
   assert.deepEqual(await findProblems(t, VALID), []);
-  assert.deepEqual(await findProblems(t, { 'rabbitmq/REVIEW.md': REVIEW.replaceAll('\n', '\r\n'), 'rabbitmq/examples.md': EXAMPLES.replaceAll('\n', '\r\n') }), []);
+  assert.deepEqual(await findProblems(t, { 'rabbitmq/REVIEW.md': REVIEW.replaceAll('\n', '\r\n') }), []);
 });
 
 const RULE = '- **ack-after-work**: Acknowledge after the work is saved.';
@@ -102,7 +77,6 @@ const REVIEW_CASES: [name: string, from: string, to: string, expected: string][]
   ['a link out of the folder', 'the work', '[the work](../other/REVIEW.md)', '7 The link "../other/REVIEW.md" must name a markdown file in the same folder.'],
   ['a web link', 'the work', '[the work](https://example.com/a.md)', '7 The link "https://example.com/a.md" must name a markdown file in the same folder.'],
   ['a link to nothing', 'the work', '[the work](missing.md)', '7 The link "missing.md" leads nowhere.'],
-  ['a link to the examples', 'the work', '[the work](examples.md)', '7 The examples are never sent in a review, so do not link to them.'],
 ];
 
 for (const [name, from, to, expected] of REVIEW_CASES) {
@@ -126,23 +100,9 @@ test('allows 15 rules and 400 words, and no more', async (t) => {
   assert.deepEqual(await findProblems(t, addWords(401)), ['rabbitmq/REVIEW.md:1 The file has 401 words. The most is 400.']);
 });
 
-test('links rules and examples to each other', async (t) => {
-  assert.deepEqual(await findProblems(t, changeExamples('## ack-after-work', '## other')), [
-    'rabbitmq/examples.md:3 No rule has the id "other".',
-    'rabbitmq/REVIEW.md:7 The rule "ack-after-work" has no example.',
-  ]);
-  assert.deepEqual(await findProblems(t, { ...VALID, 'rabbitmq/examples.md': `${EXAMPLES}\n${EXAMPLES.slice(EXAMPLES.indexOf('## '))}` }), ['rabbitmq/examples.md:20 The example "ack-after-work" is repeated.']);
-});
-
-test('needs code to catch and code to leave alone in each example', async (t) => {
-  const expected = ['rabbitmq/examples.md:3 The example "ack-after-work" needs "Catch:" and then "Leave alone:", each followed by a code block.'];
-  assert.deepEqual(await findProblems(t, changeExamples('Leave alone:', 'Fine:')), expected);
-  assert.deepEqual(await findProblems(t, changeExamples('save()\nack()\n', '')), expected);
-});
-
 test('rejects a code block that never ends', async (t) => {
-  const unclosed = EXAMPLES.slice(0, EXAMPLES.lastIndexOf('```'));
-  assert.ok((await findProblems(t, { ...VALID, 'rabbitmq/examples.md': unclosed })).includes('rabbitmq/examples.md:15 The code block never ends.'));
+  const files = { ...changeReview('the work', '[the work](detail.md)'), 'rabbitmq/detail.md': '# Detail\n```ts\ncode\n' };
+  assert.deepEqual(await findProblems(t, files), ['rabbitmq/detail.md:2 The code block never ends.']);
 });
 
 test('checks detail files, which must be linked', async (t) => {
@@ -152,12 +112,11 @@ test('checks detail files, which must be linked', async (t) => {
   assert.deepEqual(await findProblems(t, { ...VALID, 'rabbitmq/detail.md': '# Detail\n' }), ['rabbitmq/detail.md:1 REVIEW.md does not link to this file.']);
 });
 
-test('needs both files, and nothing unexpected', async (t) => {
-  assert.deepEqual(await findProblems(t, { 'rabbitmq/examples.md': EXAMPLES }), ['rabbitmq/REVIEW.md:1 The file is missing.']);
-  assert.deepEqual(await findProblems(t, { 'rabbitmq/REVIEW.md': REVIEW }), ['rabbitmq/examples.md:1 The file is missing.']);
+test('needs a REVIEW.md, and nothing unexpected', async (t) => {
+  assert.deepEqual(await findProblems(t, { 'rabbitmq/detail.md': '# Detail\n' }), ['rabbitmq/detail.md:1 REVIEW.md does not link to this file.', 'rabbitmq/REVIEW.md:1 The file is missing.']);
   assert.deepEqual(await findProblems(t, { ...VALID, 'rabbitmq/run.sh': '' }), ['rabbitmq/run.sh:1 Only markdown files are allowed here.']);
   assert.deepEqual(await findProblems(t, { ...VALID, 'notes.md': '' }), ['notes.md:1 Only folders are allowed here, one per technology.']);
-  assert.deepEqual(await findProblems(t, { 'Rabbit_MQ/REVIEW.md': REVIEW, 'Rabbit_MQ/examples.md': EXAMPLES }), ['Rabbit_MQ:1 The folder name must be lowercase words joined by hyphens.']);
+  assert.deepEqual(await findProblems(t, { 'Rabbit_MQ/REVIEW.md': REVIEW }), ['Rabbit_MQ:1 The folder name must be lowercase words joined by hyphens.']);
 });
 
 test('rejects a link on disk, which could lead anywhere', async (t) => {
@@ -167,9 +126,9 @@ test('rejects a link on disk, which could lead anywhere', async (t) => {
 });
 
 test('allows each technology once, and "everything" only for general', async (t) => {
-  assert.deepEqual(await findProblems(t, { ...VALID, 'zebra/REVIEW.md': REVIEW, 'zebra/examples.md': EXAMPLES }), ['zebra/REVIEW.md:2 "RabbitMQ" already has rules in "rabbitmq".']);
+  assert.deepEqual(await findProblems(t, { ...VALID, 'zebra/REVIEW.md': REVIEW }), ['zebra/REVIEW.md:2 "RabbitMQ" already has rules in "rabbitmq".']);
   assert.deepEqual(await findProblems(t, changeReview('applies_to: RabbitMQ', 'applies_to: everything')), ['rabbitmq/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
-  assert.deepEqual(await findProblems(t, { 'general/REVIEW.md': REVIEW, 'general/examples.md': EXAMPLES }), ['general/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
+  assert.deepEqual(await findProblems(t, { 'general/REVIEW.md': REVIEW }), ['general/REVIEW.md:2 Only "general" applies to "everything", and it applies to nothing else.']);
 });
 
 test('reports an empty collection', async (t) => {
@@ -181,9 +140,9 @@ test('the command prints problems and fails, or says that all is well', async (t
   const good = run(await writeCollection(t, VALID));
   assert.deepEqual([good.status, good.stdout], [0, 'All rules are well formed.\n']);
 
-  const root = await writeCollection(t, { 'rabbitmq/REVIEW.md': REVIEW });
+  const root = await writeCollection(t, { 'rabbitmq/notes.txt': '', 'rabbitmq/REVIEW.md': REVIEW });
   const bad = run(root);
-  assert.deepEqual([bad.status, bad.stdout], [1, `${join(root, 'rabbitmq/examples.md')}:1 The file is missing.\n\n1 problem found.\n`]);
+  assert.deepEqual([bad.status, bad.stdout], [1, `${join(root, 'rabbitmq/notes.txt')}:1 Only markdown files are allowed here.\n\n1 problem found.\n`]);
 
   const missing = run(join(root, 'nowhere'));
   assert.deepEqual([missing.status, missing.stderr], [1, `There is no folder at ${join(root, 'nowhere')}.\n`]);

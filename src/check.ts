@@ -8,15 +8,8 @@ export interface Problem {
   message: string;
 }
 
-interface Rule {
-  id: string;
-  line: number;
-  needsExample: boolean;
-}
-
 interface Review {
   appliesTo: string | null;
-  rules: Rule[];
   problems: Problem[];
 }
 
@@ -29,12 +22,10 @@ interface Line {
 const MAX_RULES = 15;
 const MAX_WORDS = 400;
 const REVIEW = 'REVIEW.md';
-const EXAMPLES = 'examples.md';
 const GENERAL = 'general';
 const EVERYTHING = 'everything';
-const SKIP = 'Skip';
 const REQUIRED_SECTION = 'Always check';
-const SECTIONS = [REQUIRED_SECTION, 'Only when it applies', SKIP];
+const SECTIONS = [REQUIRED_SECTION, 'Only when it applies', 'Skip'];
 const SHORT_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const RULE = /^- \*\*([^*]+)\*\*: \S/;
 const LINK = /\[[^\]]*\]\(([^)]*)\)/g;
@@ -104,7 +95,7 @@ function findHiddenText(file: string, text: string): Problem[] {
  *
  * @param file - The file's path, for the problems.
  * @param text - The file's content.
- * @returns What it applies to, its rules and its problems.
+ * @returns What it applies to and its problems.
  */
 function parseReview(file: string, text: string): Review {
   const problems: Problem[] = [];
@@ -115,7 +106,7 @@ function parseReview(file: string, text: string): Review {
   if (!appliesTo) report(1, 'The file must start with a header holding only "applies_to: <technology>".');
 
   const sections = new Map<string, { line: number; count: number }>();
-  const rules: Rule[] = [];
+  const ids: string[] = [];
   let section: string | null = null;
   let titles = 0;
   for (const { text: content, number } of lines.slice(appliesTo ? 3 : 0)) {
@@ -137,8 +128,8 @@ function parseReview(file: string, text: string): Review {
       continue;
     }
     if (!SHORT_NAME.test(id)) report(number, `The id "${id}" must be lowercase words joined by hyphens.`);
-    else if (rules.some((rule) => rule.id === id)) report(number, `The id "${id}" is repeated.`);
-    rules.push({ id, line: number, needsExample: section !== SKIP });
+    else if (ids.includes(id)) report(number, `The id "${id}" is repeated.`);
+    ids.push(id);
     const current = sections.get(section);
     if (current) current.count += 1;
   }
@@ -148,54 +139,10 @@ function parseReview(file: string, text: string): Review {
   for (const [name, { line, count }] of sections) {
     if (!count) report(line, `The section "${name}" has no rules.`);
   }
-  if (rules.length > MAX_RULES) report(1, `The file has ${rules.length} rules. The most is ${MAX_RULES}.`);
+  if (ids.length > MAX_RULES) report(1, `The file has ${ids.length} rules. The most is ${MAX_RULES}.`);
   const words = text.split(/\s+/).filter(Boolean).length;
   if (words > MAX_WORDS) report(1, `The file has ${words} words. The most is ${MAX_WORDS}.`);
-  return { appliesTo, rules, problems };
-}
-
-/**
- * Checks that an example has code to catch, then code to leave alone.
- *
- * @param lines - The lines under the example's heading.
- * @returns True when it has both.
- */
-function hasBothParts(lines: Line[]): boolean {
-  const parts: { label: string; code: number }[] = [];
-  for (const { text, isCode } of lines) {
-    if (!text.trim()) continue;
-    if (!isCode) parts.push({ label: text.trim(), code: 0 });
-    else if (parts.length && !FENCE.test(text)) parts.at(-1)!.code += 1;
-  }
-  return parts.length === 2 && parts[0]!.label === 'Catch:' && parts[1]!.label === 'Leave alone:' && parts.every((part) => part.code > 0);
-}
-
-/**
- * Checks that rules and examples match, and that each example is complete.
- *
- * @param folder - The technology's folder name, for the problems.
- * @param text - The content of the examples file.
- * @param rules - The technology's rules.
- * @returns The problems.
- */
-function checkExamples(folder: string, text: string, rules: Rule[]): Problem[] {
-  const file = `${folder}/${EXAMPLES}`;
-  const { lines } = readLines(text);
-  const headings = lines.filter((line) => !line.isCode && line.text.startsWith('## '));
-  const seen = new Set<string>();
-  const problems = headings.flatMap(({ text: heading, number }, index) => {
-    const id = heading.slice(3).trim();
-    const messages: string[] = [];
-    if (!rules.some((rule) => rule.id === id)) messages.push(`No rule has the id "${id}".`);
-    if (seen.has(id)) messages.push(`The example "${id}" is repeated.`);
-    if (!hasBothParts(lines.slice(number, (headings[index + 1]?.number ?? lines.length + 1) - 1))) {
-      messages.push(`The example "${id}" needs "Catch:" and then "Leave alone:", each followed by a code block.`);
-    }
-    seen.add(id);
-    return messages.map((message) => ({ file, line: number, message }));
-  });
-  const missing = rules.filter((rule) => rule.needsExample && !seen.has(rule.id));
-  return [...problems, ...missing.map(({ id, line }) => ({ file: `${folder}/${REVIEW}`, line, message: `The rule "${id}" has no example.` }))];
+  return { appliesTo, problems };
 }
 
 /**
@@ -214,13 +161,12 @@ function checkLinks(folder: string, texts: Map<string, string>): Problem[] {
       for (const [, target = ''] of removeCodeSpans(content).matchAll(LINK)) {
         if (name === REVIEW) linked.add(target);
         const message = !/^[\w-]+\.md$/.test(target) ? `The link "${target}" must name a markdown file in the same folder.`
-          : target === EXAMPLES ? 'The examples are never sent in a review, so do not link to them.'
-            : !texts.has(target) ? `The link "${target}" leads nowhere.` : null;
+          : !texts.has(target) ? `The link "${target}" leads nowhere.` : null;
         if (message) problems.push({ file: `${folder}/${name}`, line: number, message });
       }
     }
   }
-  const unlinked = [...texts.keys()].filter((name) => name !== REVIEW && name !== EXAMPLES && !linked.has(name));
+  const unlinked = [...texts.keys()].filter((name) => name !== REVIEW && !linked.has(name));
   return [...problems, ...unlinked.map((name) => ({ file: `${folder}/${name}`, line: 1, message: `${REVIEW} does not link to this file.` }))];
 }
 
@@ -245,14 +191,14 @@ async function checkTechnology(root: string, folder: string): Promise<{ appliesT
   for (const [name, text] of texts) problems.push(...findHiddenText(`${folder}/${name}`, text));
   problems.push(...checkLinks(folder, texts));
 
-  const [reviewText, examplesText] = [texts.get(REVIEW), texts.get(EXAMPLES)];
-  if (reviewText === undefined) report(`${folder}/${REVIEW}`, 'The file is missing.');
-  if (examplesText === undefined) report(`${folder}/${EXAMPLES}`, 'The file is missing.');
-  if (reviewText === undefined) return { appliesTo: null, problems };
+  const text = texts.get(REVIEW);
+  if (text === undefined) {
+    report(`${folder}/${REVIEW}`, 'The file is missing.');
+    return { appliesTo: null, problems };
+  }
 
-  const review = parseReview(`${folder}/${REVIEW}`, reviewText);
+  const review = parseReview(`${folder}/${REVIEW}`, text);
   problems.push(...review.problems);
-  if (examplesText !== undefined) problems.push(...checkExamples(folder, examplesText, review.rules));
   if (review.appliesTo && (folder === GENERAL) !== (review.appliesTo === EVERYTHING)) {
     report(`${folder}/${REVIEW}`, `Only "${GENERAL}" applies to "${EVERYTHING}", and it applies to nothing else.`, 2);
   }

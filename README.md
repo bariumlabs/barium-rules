@@ -14,10 +14,7 @@ Code review rules for languages, frameworks, databases and queues, written for t
 | [postgresql](rules/postgresql/REVIEW.md) | PostgreSQL |
 | [rabbitmq](rules/rabbitmq/REVIEW.md) | RabbitMQ |
 
-Each folder has two files:
-
-- `REVIEW.md` holds the rules. It is short, because too much text makes reviews worse.
-- `examples.md` shows, for each rule, a change to catch and one to leave alone. It is never sent in a review.
+Each folder has one `REVIEW.md`. It is short, because too much text makes reviews worse.
 
 ## Configure the rules for your project
 

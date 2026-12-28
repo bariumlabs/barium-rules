@@ -22,25 +22,7 @@ Change one technology per pull request.
    - **Always check**: matters in almost every change to this technology.
    - **Only when it applies**: matters in some situations, which the rule names.
    - **Skip**: what a review should not mention.
-3. Add an example with the same id to `examples.md`. "Skip" rules do not need one.
-
-   ````markdown
-   ## short-id
-
-   Catch:
-
-   ```ts
-   // code with the problem
-   ```
-
-   Leave alone:
-
-   ```ts
-   // similar code without it
-   ```
-   ````
-
-4. Run the checker:
+3. Run the checker:
 
    ```bash
    npm run check
@@ -62,7 +44,7 @@ A file holds at most 15 rules and 400 words. If it is full, replace the weakest 
    ## Always check
    ```
 
-3. Add its `examples.md`, and a row to the table in `README.md`.
+3. Add a row to the table in `README.md`.
 
 If a rule needs more detail, put it in another file in the same folder and link to it from `REVIEW.md`. Most technologies do not need this.
 
