@@ -173,5 +173,6 @@ test('ignores the files macOS leaves in folders', async (t) => {
 
 test('the contributing guide lists every section', async () => {
   const guide = await readFile('CONTRIBUTING.md', 'utf8');
+  assert.ok(SECTIONS.includes('Accessibility'));
   for (const section of SECTIONS) assert.ok(guide.includes(`| **${section}** |`), `${section} is missing`);
 });

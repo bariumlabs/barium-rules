@@ -17,6 +17,8 @@ Status: approved, 28 December 2026.
 ```
 rules/
   general/      REVIEW.md
+  backend/      REVIEW.md
+  frontend/     REVIEW.md
   typescript/   REVIEW.md
   nestjs/       REVIEW.md
   python/       REVIEW.md
@@ -52,10 +54,10 @@ applies_to: RabbitMQ
 - **small-delays**: Tuning prefetch without a measured problem.
 ```
 
-- `applies_to` is the exact name `barium` detects, such as `Next.js` or `C#`, so folder names stay simple (`nextjs`, `csharp`). `general` uses `everything`.
+- `applies_to` is the exact name `barium` detects, such as `Next.js` or `C#`, so folder names stay simple (`nextjs`, `csharp`). `general` uses `everything`. `backend` and `frontend` use their own names, and "Loading and versions" says when they apply.
 - Each rule has a short id. It is used to turn the rule off or replace it.
-- Rules are grouped by topic, from a fixed list of sections: folder structure, naming, coding style, models, errors, parallel work, reliability, security, performance and testing. `CONTRIBUTING.md` describes each.
-- `general` holds what is true everywhere. Other files add only what is special to that technology.
+- Rules are grouped by topic, from a fixed list of sections: folder structure, naming, coding style, models, errors, parallel work, reliability, security, performance, accessibility and testing. `CONTRIBUTING.md` describes each.
+- `general` holds what is true everywhere. `backend` and `frontend` hold the basics of each, in any language or framework. A technology's own rules win over them. Other files add only what is special to that technology.
 - Conventions follow the technology's official standard, never one team's habits. `README.md` links each standard.
 - The project's own way wins over them, and a broken convention is low severity.
 - A code block may follow a rule, to show a folder layout.
@@ -94,12 +96,16 @@ off: [typescript, postgresql/index-foreign-keys]
 What `barium-cli` needs later:
 
 1. Match `applies_to` against the detected technologies, leaving out development-only ones. Load a language only when the change touches its files.
-2. Add the rules to the first message of a review, not the system prompt, because the changed files are only known by then.
-3. Send at most 6,000 words of rules: the project's own first, then `general`, languages, frameworks, databases and queues. Say which were left out.
-4. Read the project's `REVIEW.md` from the target branch, so a change cannot alter the rules that judge it.
-5. Use `general` in place of the checks now written into the prompt, so they live in one place.
-6. Treat rules as advice on what to check. They cannot change tools, limits or severity, and a skip never hides a high severity finding.
-7. Say in the review which rules were used and which were turned off.
+2. Work out `backend` and `frontend`, which are not technologies it detects. Use only the sides the change touches:
+   - `backend`: the changed files belong to a package with a server framework, database or queue.
+   - `frontend`: they belong to a package with React, Vue, Angular or Svelte, or are templates or styles, such as `.html` or `.css`.
+   - Next.js can be both.
+3. Add the rules to the first message of a review, not the system prompt, because the changed files are only known by then.
+4. Send at most 6,000 words of rules: the project's own first, then `general`, `backend` or `frontend`, languages, frameworks, databases and queues. Say which were left out.
+5. Read the project's `REVIEW.md` from the target branch, so a change cannot alter the rules that judge it.
+6. Use `general` in place of the checks now written into the prompt, so they live in one place.
+7. Treat rules as advice on what to check. They cannot change tools, limits or severity, and a skip never hides a high severity finding.
+8. Say in the review which rules were used and which were turned off.
 
 `barium`'s plan puts team rules in `.twelve/rules.md`. The root `REVIEW.md` would replace that.
 

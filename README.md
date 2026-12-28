@@ -1,6 +1,6 @@
 # barium-rules
 
-Code review rules for languages, frameworks, databases and queues, written for the `barium` review agent. They are plain markdown, so other review tools and people can use them too.
+Code review rules for backends, frontends, languages, frameworks, databases and queues, written for the `barium` review agent. They are plain markdown, so other review tools and people can use them too.
 
 **Status:** first version. `barium` does not load these rules yet.
 
@@ -9,6 +9,8 @@ Code review rules for languages, frameworks, databases and queues, written for t
 | Folder | Applies to | Standard it follows |
 | --- | --- | --- |
 | [general](rules/general/REVIEW.md) | Every project | [Google's review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html), [OWASP cheat sheets](https://cheatsheetseries.owasp.org/) |
+| [backend](rules/backend/REVIEW.md) | Any server, in any language | [HTTP](https://www.rfc-editor.org/rfc/rfc9110.html), [Twelve-Factor App](https://12factor.net/) and OWASP's [REST](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html) and [access](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) guides |
+| [frontend](rules/frontend/REVIEW.md) | Any web interface, in any framework | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA, [Web Vitals](https://web.dev/articles/vitals) and OWASP's [cross-site scripting](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) and [HTML5](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html) guides |
 | [typescript](rules/typescript/REVIEW.md) | TypeScript | [TypeScript handbook](https://www.typescriptlang.org/docs/handbook/intro.html) and its [do's and don'ts](https://www.typescriptlang.org/docs/handbook/declaration-files/do-s-and-don-ts.html). It sets no naming style, so [Google's TypeScript guide](https://google.github.io/styleguide/tsguide.html) fills that in |
 | [nestjs](rules/nestjs/REVIEW.md) | NestJS | [NestJS documentation](https://docs.nestjs.com/first-steps) and the files `nest g resource` [creates](https://docs.nestjs.com/recipes/crud-generator) |
 | [python](rules/python/REVIEW.md) | Python | [PEP 8](https://peps.python.org/pep-0008/), the [Python documentation](https://docs.python.org/3/) and the [packaging guide](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/) |
@@ -19,9 +21,9 @@ Code review rules for languages, frameworks, databases and queues, written for t
 | [postgresql](rules/postgresql/REVIEW.md) | PostgreSQL | [PostgreSQL documentation](https://www.postgresql.org/docs/current/) and the wiki's [Don't Do This](https://wiki.postgresql.org/wiki/Don't_Do_This) |
 | [rabbitmq](rules/rabbitmq/REVIEW.md) | RabbitMQ | RabbitMQ's [production](https://www.rabbitmq.com/docs/production-checklist) and [reliability](https://www.rabbitmq.com/docs/reliability) guides |
 
-Each folder has one `REVIEW.md`, organised by topic: folder structure, naming, coding style, models, errors, parallel work, reliability, security, performance and testing.
+Each folder has one `REVIEW.md`, organised by topic: folder structure, naming, coding style, models, errors, parallel work, reliability, security, performance, accessibility and testing.
 
-`general` holds what is true everywhere. The others add only what is special to that technology.
+`general` holds what is true everywhere. `backend` and `frontend` hold the basics of each, in any language or framework. The others add only what is special to that technology.
 
 The rules follow each technology's official standard, not one team's habits. Where there is no standard, such as a folder structure for PostgreSQL, they say so or say nothing.
 
@@ -29,7 +31,7 @@ If your project does something another way, your project wins. Put its own conve
 
 ## Configure the rules for your project
 
-This is how it will work once `barium` loads the rules. With no setup, a review uses `general` and the rules that match your project.
+This is how it will work once `barium` loads the rules. With no setup, a review uses `general`, `backend` or `frontend` as they fit, and the rules that match your project.
 
 To change that, add a `REVIEW.md` at the root of your project:
 

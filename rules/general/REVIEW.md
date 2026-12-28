@@ -5,7 +5,7 @@ applies_to: everything
 
 ## Before reporting
 - **project-first**: The project's written rules and existing conventions win over every default. Look at two or three similar files before calling something wrong.
-- **standard-second**: Where the project has no convention, the standard of its framework, language or database applies, then these general rules.
+- **standard-second**: Where the project has no convention, the standard of its framework, language or database applies, then the backend or frontend rules, then these.
 - **worst-first**: Lost data, security holes and outages come before conventions. A broken convention is low severity.
 - **report-once**: Report a convention broken in many places once, and list the places.
 - **changed-code-only**: Judge the lines the change adds or touches. Do not ask for old code to be rewritten.

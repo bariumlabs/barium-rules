@@ -21,7 +21,7 @@ interface Line {
 
 export const SECTIONS = [
   'Before reporting', 'Folder structure', 'Naming', 'Coding style', 'Models', 'Errors', 'Parallel work',
-  'Reliability', 'Security', 'Performance', 'Testing', 'Skip',
+  'Reliability', 'Security', 'Performance', 'Accessibility', 'Testing', 'Skip',
 ];
 
 const MAX_RULES = 60;
