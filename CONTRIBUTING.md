@@ -69,6 +69,15 @@ A code block after a rule can show a folder layout. A file holds at most 60 rule
 
 If a rule needs more detail, put it in another file in the same folder and link to it from `REVIEW.md`. Most technologies do not need this.
 
+## Add an architecture
+
+Follow the same steps, with these differences:
+
+- `for` is the architecture's name in lowercase, such as `hexagonal architecture`. `barium` does not detect it, so a project turns it on with `add`.
+- The rules fit any language or framework, and name no folders the pattern itself does not require.
+- Use the pattern's original source, and keep to what the main sources agree on.
+- "Skip" says what the architecture does not ask for, so a review does not push for more layers than the team wants.
+
 ## Change the checker
 
 It lives in `src/`. Add a test first, then run:

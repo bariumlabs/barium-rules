@@ -33,6 +33,11 @@ rules/
   serverless/   REVIEW.md
   sql/          REVIEW.md
   rabbitmq/     REVIEW.md
+  hexagonal/    REVIEW.md
+  mvc/          REVIEW.md
+  modular/      REVIEW.md
+  serverless-architecture/  REVIEW.md
+  service-oriented/         REVIEW.md
 src/            the format checker
 test/
 README.md  CONTRIBUTING.md  LICENSE
@@ -60,6 +65,7 @@ for: RabbitMQ
 ```
 
 - `for` is the exact name `barium` detects, such as `Next.js` or `C#`, so folder names stay simple (`nextjs`, `csharp`). It can list several, separated by commas: `sql` covers every SQL database, and a rule for only one starts with its name. `general` uses `everything`. `backend` and `frontend` use their own names, and "Loading and versions" says when they apply.
+- An architecture, such as `hexagonal`, uses its own name in `for`. It is never detected, only added by a project, since judging code by an architecture its team did not choose gives wrong findings.
 - Each rule has a short id. It is used to turn the rule off or replace it.
 - Rules are grouped by topic, from a fixed list of sections: folder structure, naming, coding style, models, constraints, errors, parallel work, reliability, security, performance, accessibility and testing. `CONTRIBUTING.md` describes each.
 - `general` holds what is true everywhere. `backend` and `frontend` hold the basics of each, in any language or framework. A technology's own rules win over them. Other files add only what is special to that technology.
@@ -76,7 +82,7 @@ With no setup, `barium` uses `general` plus the rules that match the project. To
 
 ```markdown
 ---
-add: [kafka]
+add: [hexagonal]
 off: [typescript, sql/index-foreign-keys]
 ---
 ## Errors
@@ -86,9 +92,9 @@ off: [typescript, sql/index-foreign-keys]
 - **migration-names**: Migration names start with the ticket number.
 ```
 
-- `add` uses a technology that was not detected. `off` turns off a technology or one rule.
+- `add` uses an architecture, or a technology that was not detected. `off` turns off a technology or one rule.
 - A rule named `technology/id` replaces that shared rule. Any other id is a new rule.
-- The project's file wins over shared rules. Personal priorities, planned in `barium`, win over both.
+- The project's file wins over shared rules. An added architecture wins over the technologies' rules, because the team chose it. Personal priorities, planned in `barium`, win over both.
 
 | Approach | Trade-off |
 | --- | --- |
@@ -110,7 +116,7 @@ What `barium-cli` needs later:
    - `frontend`: they belong to a package with React, Vue, Angular or Svelte, or are templates or styles, such as `.html` or `.css`.
    - Next.js can be both.
 3. Add the rules to the first message of a review, not the system prompt, because the changed files are only known by then.
-4. Send at most 6,000 words of rules: the project's own first, then `general`, `backend` or `frontend`, languages, frameworks, databases and queues. Say which were left out.
+4. Send at most 6,000 words of rules: the project's own first, then the architectures it added, `general`, `backend` or `frontend`, languages, frameworks, databases and queues. Say which were left out.
 5. Read the project's `REVIEW.md` from the target branch, so a change cannot alter the rules that judge it.
 6. Use `general` in place of the checks now written into the prompt, so they live in one place.
 7. Treat rules as advice on what to check. They cannot change tools, limits or severity, and a skip never hides a high severity finding.

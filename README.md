@@ -1,6 +1,6 @@
 # barium-rules
 
-Code review rules for backends, frontends, languages, frameworks, databases and queues, written for the `barium` review agent. They are plain markdown, so other review tools and people can use them too.
+Code review rules for backends, frontends, languages, frameworks, databases, queues and architectures, written for the `barium` review agent. They are plain markdown, so other review tools and people can use them too.
 
 **Status:** first version. `barium` does not load these rules yet.
 
@@ -26,9 +26,23 @@ Code review rules for backends, frontends, languages, frameworks, databases and 
 | [sql](rules/sql/REVIEW.md) | SQL, PostgreSQL, MySQL, MariaDB, SQLite and SQL Server, with extra advice for PostgreSQL and MySQL | [PostgreSQL documentation](https://www.postgresql.org/docs/current/), its wiki's [Don't Do This](https://wiki.postgresql.org/wiki/Don't_Do_This) and the [MySQL manual](https://dev.mysql.com/doc/refman/8.4/en/). The names for new schemas and soft delete are this project's own advice, since SQL has no single standard |
 | [rabbitmq](rules/rabbitmq/REVIEW.md) | RabbitMQ | RabbitMQ's [production](https://www.rabbitmq.com/docs/production-checklist) and [reliability](https://www.rabbitmq.com/docs/reliability) guides |
 
+### Architectures
+
+These are used only when your project asks for one, as shown [below](#configure-the-rules-for-your-project). Code alone does not prove which architecture a team chose.
+
+| Folder | For | Standard it follows |
+| --- | --- | --- |
+| [hexagonal](rules/hexagonal/REVIEW.md) | Hexagonal architecture, also called ports and adapters | [Alistair Cockburn's original article](https://alistair.cockburn.us/hexagonal-architecture) and [AWS's guide](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/hexagonal-architecture.html) |
+| [mvc](rules/mvc/REVIEW.md) | Model, view, controller | [Martin Fowler's history of the pattern](https://martinfowler.com/eaaDev/uiArchs.html) and [Microsoft's overview](https://learn.microsoft.com/en-us/aspnet/core/mvc/overview) |
+| [modular](rules/modular/REVIEW.md) | One application split into modules, also called a modular monolith | [Spring Modulith's rules for modules](https://docs.spring.io/spring-modulith/reference/verification.html), applied to any language |
+| [serverless-architecture](rules/serverless-architecture/REVIEW.md) | Functions on any cloud. The `serverless` folder is for the Serverless Framework | AWS's [design principles](https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/general-design-principles.html) and [patterns to avoid](https://docs.aws.amazon.com/lambda/latest/dg/concepts-event-driven-architectures.html) |
+| [service-oriented](rules/service-oriented/REVIEW.md) | Service-oriented architecture, including microservices | The [OASIS reference model](https://docs.oasis-open.org/soa-rm/v1.0/soa-rm.html), [AWS's overview](https://aws.amazon.com/what-is/service-oriented-architecture/) and [Microsoft's microservices guide](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices) |
+
+Architectures have no single official standard, so these rules keep to what their main sources agree on.
+
 Each folder has one `REVIEW.md`, organised by topic: folder structure, naming, coding style, models, constraints, errors, parallel work, reliability, security, performance, accessibility and testing.
 
-`general` holds what is true everywhere. `backend` and `frontend` hold the basics of each, in any language or framework. The others add only what is special to that technology.
+`general` holds what is true everywhere. `backend` and `frontend` hold the basics of each, in any language or framework. The others add only what is special to that technology or architecture.
 
 The rules follow each technology's official standard, not one team's habits. Where there is no standard, such as a folder structure for SQL, they say so or say nothing.
 
@@ -42,7 +56,7 @@ To change that, add a `REVIEW.md` at the root of your project:
 
 ```markdown
 ---
-add: [kafka]
+add: [hexagonal]
 off: [typescript, sql/index-foreign-keys]
 ---
 # Our project
@@ -54,11 +68,11 @@ off: [typescript, sql/index-foreign-keys]
 - **migration-names**: Migration names start with the ticket number.
 ```
 
-- `add` uses a folder that was not matched to your project.
+- `add` uses a folder that was not matched to your project. Architectures always need it.
 - `off` turns off a folder, or one rule as `folder/rule-id`.
 - A rule named `folder/rule-id` replaces that shared rule. Any other name adds a rule of your own.
 
-Your project's rules win over the shared ones.
+Your project's rules win over the shared ones. An architecture you add wins over a framework's usual layout.
 
 ## Check the format
 
