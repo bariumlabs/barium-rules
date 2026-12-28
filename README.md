@@ -14,7 +14,11 @@ Code review rules for languages, frameworks, databases and queues, written for t
 | [postgresql](rules/postgresql/REVIEW.md) | PostgreSQL |
 | [rabbitmq](rules/rabbitmq/REVIEW.md) | RabbitMQ |
 
-Each folder has one `REVIEW.md`. It is short, because too much text makes reviews worse.
+Each folder has one `REVIEW.md`, organised by topic: folder structure, naming, coding style, models, errors, parallel work, reliability, security, performance and testing.
+
+`general` holds what is true everywhere. The others add only what is special to that technology.
+
+The conventions are defaults. If your project already does something another way, your project wins.
 
 ## Configure the rules for your project
 
@@ -29,9 +33,11 @@ off: [typescript, postgresql/index-foreign-keys]
 ---
 # Our project
 
-## Always check
+## Errors
 - **rabbitmq/ack-after-work**: Our consumers acknowledge first on purpose. Check for the outbox row instead.
-- **tenant-filter**: Every query filters by tenant.
+
+## Naming
+- **migration-names**: Migration names start with the ticket number.
 ```
 
 - `add` uses a folder that was not matched to your project.

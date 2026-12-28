@@ -37,19 +37,25 @@ applies_to: RabbitMQ
 ---
 # RabbitMQ
 
-## Always check
+## Naming
+- **queue-names**: A queue is named after who reads it and why, such as `billing.order-placed`.
+
+## Errors
 - **ack-after-work**: Acknowledge a message only after its work is saved. Otherwise a crash loses it.
 
-## Only when it applies
-- **ordered-consumers**: If order matters, check that parallel consumers cannot break it.
-
 ## Skip
-- **queue-names**: Queue naming style.
+- **small-delays**: Tuning prefetch without a measured problem.
 ```
 
 - `applies_to` is the exact name `barium` detects, such as `Next.js` or `C#`, so folder names stay simple (`nextjs`, `csharp`). `general` uses `everything`.
 - Each rule has a short id. It is used to turn the rule off or replace it.
-- At most 15 rules and 400 words per file. Leave out what a linter catches.
+- Rules are grouped by topic, from a fixed list of sections: folder structure, naming, coding style, models, errors, parallel work, reliability, security, performance and testing. `CONTRIBUTING.md` describes each.
+- `general` holds what is true everywhere. Other files add only what is special to that technology.
+- Conventions are defaults: the project's own way wins, and a broken convention is low severity.
+- A code block may follow a rule, to show a folder layout.
+- At most 60 rules and 1,200 words per file. Leave out what a formatter or common linter catches.
+
+The first limits were 15 rules and 400 words, for bugs only. They were raised on 28 December 2026 to cover conventions too. More text costs more and can weaken a review, so the eval should compare reviews with and without the rules.
 
 ## Configuring rules
 
@@ -60,9 +66,11 @@ With no setup, `barium` uses `general` plus the rules that match the project. To
 add: [kafka]
 off: [typescript, postgresql/index-foreign-keys]
 ---
-## Always check
+## Errors
 - **rabbitmq/ack-after-work**: Our consumers acknowledge first on purpose. Check for the outbox row instead.
-- **tenant-filter**: Every query filters by tenant.
+
+## Naming
+- **migration-names**: Migration names start with the ticket number.
 ```
 
 - `add` uses a technology that was not detected. `off` turns off a technology or one rule.
@@ -81,7 +89,7 @@ What `barium-cli` needs later:
 
 1. Match `applies_to` against the detected technologies, leaving out development-only ones. Load a language only when the change touches its files.
 2. Add the rules to the first message of a review, not the system prompt, because the changed files are only known by then.
-3. Send at most 2,000 words of rules: the project's own first, then `general`, languages, frameworks, databases and queues. Say which were left out.
+3. Send at most 6,000 words of rules: the project's own first, then `general`, languages, frameworks, databases and queues. Say which were left out.
 4. Read the project's `REVIEW.md` from the target branch, so a change cannot alter the rules that judge it.
 5. Use `general` in place of the checks now written into the prompt, so they live in one place.
 6. Treat rules as advice on what to check. They cannot change tools, limits or severity, and a skip never hides a high severity finding.
@@ -98,7 +106,7 @@ What `barium-cli` needs later:
 
 `npm run check` fails, naming the file and line, when:
 
-- a header, section or id is missing, unknown or repeated
+- the header is missing, or a section or id is unknown or repeated
 - a file is over its limits
 - a link leaves its folder or leads nowhere
 - a file has hidden text, such as HTML comments or invisible characters
@@ -110,5 +118,5 @@ The checker is TypeScript on Node 22.19+, run without a build step.
 ## Licence and contributing
 
 - MIT, for both the rules and the checker.
-- One technology per pull request. Each new rule needs a line on why a linter cannot catch it.
+- One technology per pull request. Each new rule links to documentation that supports it.
 - A maintainer reads every rule change. "Skip" rules get extra care, since a bad one could hide a real problem.

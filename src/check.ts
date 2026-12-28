@@ -19,13 +19,17 @@ interface Line {
   isCode: boolean;
 }
 
-const MAX_RULES = 15;
-const MAX_WORDS = 400;
+export const SECTIONS = [
+  'Before reporting', 'Folder structure', 'Naming', 'Coding style', 'Models', 'Errors', 'Parallel work',
+  'Reliability', 'Security', 'Performance', 'Testing', 'Skip',
+];
+
+const MAX_RULES = 60;
+const MAX_WORDS = 1_200;
 const REVIEW = 'REVIEW.md';
 const GENERAL = 'general';
 const EVERYTHING = 'everything';
-const REQUIRED_SECTION = 'Always check';
-const SECTIONS = [REQUIRED_SECTION, 'Only when it applies', 'Skip'];
+const SKIP = 'Skip';
 const SHORT_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const RULE = /^- \*\*([^*]+)\*\*: \S/;
 const LINK = /\[[^\]]*\]\(([^)]*)\)/g;
@@ -109,22 +113,26 @@ function parseReview(file: string, text: string): Review {
   const ids: string[] = [];
   let section: string | null = null;
   let titles = 0;
-  for (const { text: content, number } of lines.slice(appliesTo ? 3 : 0)) {
+  for (const { text: content, number, isCode } of lines.slice(appliesTo ? 3 : 0)) {
     if (!content.trim()) continue;
+    if (isCode) {
+      if (!ids.length && FENCE.test(content)) report(number, 'A code block must come after a rule.');
+      continue;
+    }
     if (/^# \S/.test(content)) {
       titles += 1;
       continue;
     }
     if (content.startsWith('## ')) {
       section = content.slice(3).trim();
-      if (!SECTIONS.includes(section)) report(number, `Unknown section "${section}". Use "Always check", "Only when it applies" or "Skip".`);
+      if (!SECTIONS.includes(section)) report(number, `Unknown section "${section}". CONTRIBUTING.md lists the sections.`);
       else if (sections.has(section)) report(number, `The section "${section}" is repeated.`);
       else sections.set(section, { line: number, count: 0 });
       continue;
     }
     const id = RULE.exec(content)?.[1];
     if (!id || !section) {
-      report(number, 'Only headings and rules are allowed. Write a rule as "- **short-id**: What to check.".');
+      report(number, 'Only headings, rules and code blocks are allowed. Write a rule as "- **short-id**: What to check.".');
       continue;
     }
     if (!SHORT_NAME.test(id)) report(number, `The id "${id}" must be lowercase words joined by hyphens.`);
@@ -135,7 +143,7 @@ function parseReview(file: string, text: string): Review {
   }
 
   if (titles !== 1) report(1, 'The file needs one title, such as "# RabbitMQ".');
-  if (!sections.has(REQUIRED_SECTION)) report(1, `The section "${REQUIRED_SECTION}" is missing.`);
+  if (![...sections.keys()].some((name) => name !== SKIP)) report(1, 'The file has nothing to check, only things to skip.');
   for (const [name, { line, count }] of sections) {
     if (!count) report(line, `The section "${name}" has no rules.`);
   }

@@ -4,10 +4,12 @@ Change one technology per pull request.
 
 ## What makes a good rule
 
-- It names a real problem: lost data, a security hole, an outage or a costly mistake.
-- A linter cannot catch it. Say why in the pull request.
+- It prevents a real problem, or sets a convention that makes code easier to find, read or change.
+- A formatter or common linter setup does not already handle it, such as spacing or quotes.
+- It can be checked by reading code. "Write clean code" cannot.
+- It is not already in `general`. A technology file adds only what is special to it.
 - It says what to check in one or two plain sentences, with the reason if it is not obvious.
-- It is true for most projects. Rules for one team belong in that project's own `REVIEW.md`.
+- It suits most projects. Where good projects differ, give one default and say when it does not apply. Rules for one team belong in that project's own `REVIEW.md`.
 - It is correct today. Link to the official documentation in the pull request.
 
 ## Add a rule
@@ -18,17 +20,30 @@ Change one technology per pull request.
    - **short-id**: What to check, and why.
    ```
 
-2. Put it in the right section:
-   - **Always check**: matters in almost every change to this technology.
-   - **Only when it applies**: matters in some situations, which the rule names.
-   - **Skip**: what a review should not mention.
+2. Put it in the right section. Use the ones you need, in this order:
+
+   | Section | What goes there |
+   | --- | --- |
+   | **Before reporting** | How to judge the rules. Only `general` needs it |
+   | **Folder structure** | Where code goes, and which parts may use which |
+   | **Naming** | Files, functions, tables, routes, messages |
+   | **Coding style** | How code is written |
+   | **Models** | Types, input and output shapes, columns, message contents |
+   | **Errors** | How failures are raised, handled and shown |
+   | **Parallel work** | Transactions, locks, repeated work and shared state |
+   | **Reliability** | Timeouts, retries, shutdown, safe releases |
+   | **Security** | Access, input, secrets and private data |
+   | **Performance** | Slow queries and wasted work |
+   | **Testing** | What tests must cover |
+   | **Skip** | What a review should not mention |
+
 3. Run the checker:
 
    ```bash
    npm run check
    ```
 
-A file holds at most 15 rules and 400 words. If it is full, replace the weakest rule. Do not rename an id without a good reason, since projects use it to turn a rule off.
+A code block after a rule can show a folder layout. A file holds at most 60 rules and 1,200 words. If it is full, replace the weakest rule. Do not rename an id without a good reason, since projects use it to turn a rule off.
 
 ## Add a technology
 
@@ -41,7 +56,7 @@ A file holds at most 15 rules and 400 words. If it is full, replace the weakest 
    ---
    # Next.js
 
-   ## Always check
+   ## Folder structure
    ```
 
 3. Add a row to the table in `README.md`.
