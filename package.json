@@ -1,7 +1,7 @@
 {
   "name": "barium-rules",
   "version": "0.0.0",
-  "description": "Code review rules for languages, frameworks, databases and queues",
+  "description": "Code review rules for architectures, languages, frameworks, databases and tools",
   "private": true,
   "license": "MIT",
   "type": "module",

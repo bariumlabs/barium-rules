@@ -16,7 +16,7 @@ Change one technology per pull request.
 
 ## Add a rule
 
-1. Add a line to the technology's `REVIEW.md`:
+1. Add a line to the technology's file:
 
    ```markdown
    - **short-id**: What to check, and why.
@@ -51,8 +51,19 @@ A code block after a rule can show a folder layout. A file holds at most 60 rule
 
 ## Add a technology
 
-1. Create a folder in `rules/`, named in lowercase words joined by hyphens, such as `nextjs`.
-2. Start its `REVIEW.md` with the exact name `barium` detects, such as `Next.js`:
+1. Pick its group in `rules/`:
+
+   | Group | What goes there |
+   | --- | --- |
+   | `core` | What is true for every project, every backend or every frontend |
+   | `architectures` | Ways to organise a system, such as hexagonal |
+   | `languages` | Programming languages |
+   | `frameworks` | Frameworks and libraries that code is built on |
+   | `databases` | Databases and their query languages |
+   | `tools` | Everything else a project runs on, such as queues, runtimes and deployment tools |
+
+2. Create a file there, named in lowercase words joined by hyphens, such as `frameworks/nextjs.md`. The name must be different from every other file's, even in other groups, because projects write only `nextjs`.
+3. Start it with the exact name `barium` detects, such as `Next.js`:
 
    ```markdown
    ---
@@ -65,17 +76,16 @@ A code block after a rule can show a folder layout. A file holds at most 60 rule
 
    A file can cover several, separated by commas, such as `PostgreSQL, MySQL`. Start a rule that fits only one with its name: `**mysql-engine**: MySQL: ...`.
 
-3. Add a row to the table in `README.md`.
+4. Add a row to its group's table in `README.md`.
 
-If a rule needs more detail, put it in another file in the same folder and link to it from `REVIEW.md`. Most technologies do not need this.
+Rules cannot link to other files or websites. Each file must be complete.
 
 ## Add an architecture
 
-Add a file to `rules/architecture/`, such as `hexagonal.md`, and link to it from the `REVIEW.md` there. It has the same format and limits as a `REVIEW.md`, with these differences:
+Follow the same steps, with these differences:
 
-- `for` is the architecture's name in lowercase, such as `hexagonal architecture`. `barium` does not detect it, so a project turns it on with `add`, such as `architecture/hexagonal`.
+- `for` is the architecture's name, such as `hexagonal architecture`. `barium` does not detect it, so a project turns it on with `add`.
 - The rules fit any language or framework, and name no folders the pattern itself does not require.
-- What is true of every architecture goes in the folder's `REVIEW.md`.
 - Use the pattern's original source, and keep to what the main sources agree on.
 - "Skip" says what the architecture does not ask for, so a review does not push for more layers than the team wants.
 

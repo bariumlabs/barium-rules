@@ -16,34 +16,24 @@ Status: approved, 28 December 2026.
 
 ```
 rules/
-  general/      REVIEW.md
-  backend/      REVIEW.md
-  frontend/     REVIEW.md
-  typescript/   REVIEW.md
-  nestjs/       REVIEW.md
-  python/       REVIEW.md
-  fastapi/      REVIEW.md
-  django/       REVIEW.md
-  php/          REVIEW.md
-  laravel/      REVIEW.md
-  bun/          REVIEW.md
-  go/           REVIEW.md
-  fiber/        REVIEW.md
-  mux/          REVIEW.md
-  serverless/   REVIEW.md
-  sql/          REVIEW.md
-  rabbitmq/     REVIEW.md
-  architecture/ REVIEW.md  hexagonal.md  modular.md  mvc.md  serverless.md  service-oriented.md
-src/            the format checker
+  core/           general.md  backend.md  frontend.md
+  architectures/  hexagonal.md  modular.md  mvc.md  serverless.md  service-oriented.md
+  languages/      go.md  php.md  python.md  typescript.md
+  frameworks/     django.md  fastapi.md  fiber.md  laravel.md  mux.md  nestjs.md
+  databases/      sql.md
+  tools/          bun.md  rabbitmq.md  serverless-framework.md
+src/              the format checker
 test/
 README.md  CONTRIBUTING.md  LICENSE
 ```
 
-- `REVIEW.md` is the only file loaded automatically.
-- `architecture` has a file for each architecture. Adding `architecture/hexagonal` loads that file and the folder's `REVIEW.md`, not the others. One file for all would be over the limit and send rules that do not apply.
-- A technology can later add a detail file, such as `transactions.md`, linked from its `REVIEW.md` and opened only when needed. None has one yet.
+- One file per technology or architecture, in one of six fixed groups.
+- The groups are only for people browsing. Projects and rule names leave them out, as in `sql/index-foreign-keys`, so a file can move to another group without breaking a project's setup. That is why every file name is different.
+- A file must be complete, with no links. If one ever needs more detail than its limits allow, this can change.
 
-## Format of a REVIEW.md
+The first layout had a folder with a `REVIEW.md` for each technology. It was replaced on 28 December 2026, when architectures were added, because the list had grown long and mixed.
+
+## Format of a file
 
 ```markdown
 ---
@@ -61,8 +51,8 @@ for: RabbitMQ
 - **small-delays**: Tuning prefetch without a measured problem.
 ```
 
-- `for` is the exact name `barium` detects, such as `Next.js` or `C#`, so folder names stay simple (`nextjs`, `csharp`). It can list several, separated by commas: `sql` covers every SQL database, and a rule for only one starts with its name. `general` uses `everything`. `backend` and `frontend` use their own names, and "Loading and versions" says when they apply.
-- An architecture's file has the same format as a `REVIEW.md`, and its own name in `for`. Its rules are named `architecture/hexagonal/port-names`. It is never detected, only added by a project, since judging code by an architecture its team did not choose gives wrong findings.
+- `for` is the exact name `barium` detects, such as `Next.js` or `C#`, so file names stay simple (`nextjs`, `csharp`). It can list several, separated by commas: `sql` covers every SQL database, and a rule for only one starts with its name. `general` uses `everything`. `backend` and `frontend` use their own names, and "Loading and versions" says when they apply.
+- An architecture, such as `hexagonal`, uses its own name in `for`. It is never detected, only added by a project, since judging code by an architecture its team did not choose gives wrong findings.
 - Each rule has a short id. It is used to turn the rule off or replace it.
 - Rules are grouped by topic, from a fixed list of sections: folder structure, naming, coding style, models, constraints, errors, parallel work, reliability, security, performance, accessibility and testing. `CONTRIBUTING.md` describes each.
 - `general` holds what is true everywhere. `backend` and `frontend` hold the basics of each, in any language or framework. A technology's own rules win over them. Other files add only what is special to that technology.
@@ -79,7 +69,7 @@ With no setup, `barium` uses `general` plus the rules that match the project. To
 
 ```markdown
 ---
-add: [architecture/hexagonal]
+add: [hexagonal]
 off: [typescript, sql/index-foreign-keys]
 ---
 ## Errors
@@ -90,7 +80,7 @@ off: [typescript, sql/index-foreign-keys]
 ```
 
 - `add` uses an architecture, or a technology that was not detected. `off` turns off a technology or one rule.
-- A rule named `technology/id` replaces that shared rule. Any other id is a new rule.
+- A rule named `file/id` replaces that shared rule. Any other id is a new rule.
 - The project's file wins over shared rules. An added architecture wins over the technologies' rules, because the team chose it. Personal priorities, planned in `barium`, win over both.
 
 | Approach | Trade-off |
@@ -113,7 +103,7 @@ What `barium-cli` needs later:
    - `frontend`: they belong to a package with React, Vue, Angular or Svelte, or are templates or styles, such as `.html` or `.css`.
    - Next.js can be both.
 3. Add the rules to the first message of a review, not the system prompt, because the changed files are only known by then.
-4. Send at most 6,000 words of rules: the project's own first, then the architectures it added, `general`, `backend` or `frontend`, languages, frameworks, databases and queues. Say which were left out.
+4. Send at most 6,000 words of rules: the project's own first, then the architectures it added, `general`, `backend` or `frontend`, languages, frameworks, databases and tools. Say which were left out.
 5. Read the project's `REVIEW.md` from the target branch, so a change cannot alter the rules that judge it.
 6. Use `general` in place of the checks now written into the prompt, so they live in one place.
 7. Treat rules as advice on what to check. They cannot change tools, limits or severity, and a skip never hides a high severity finding.
@@ -132,7 +122,8 @@ What `barium-cli` needs later:
 
 - the header is missing, or a section or id is unknown or repeated
 - a file is over its limits
-- a link leaves its folder or leads nowhere
+- a folder is not one of the groups, or two files have the same name
+- a file has a link
 - a file has hidden text, such as HTML comments or invisible characters
 
 The checker proves the format, not that a model catches the problem. Testing that costs money and needs `barium` to load the rules, so it comes later.

@@ -66,4 +66,4 @@ for: backend
 - **refused-access**: Tests cover no sign-in, the wrong user and invalid input, not only success.
 
 ## Skip
-- **architecture-choice**: Asking for microservices, clean architecture or another pattern the project does not use.
+- **architecture-choice**: Asking for another architecture, or for layers the project's own does not require.

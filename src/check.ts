@@ -1,6 +1,6 @@
 import type { Dirent } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 export interface Problem {
   file: string;
@@ -19,6 +19,8 @@ interface Line {
   isCode: boolean;
 }
 
+export const GROUPS = ['core', 'architectures', 'languages', 'frameworks', 'databases', 'tools'];
+
 export const SECTIONS = [
   'Before reporting', 'Folder structure', 'Naming', 'Coding style', 'Models', 'Constraints', 'Errors', 'Parallel work',
   'Reliability', 'Security', 'Performance', 'Accessibility', 'Testing', 'Skip',
@@ -26,14 +28,13 @@ export const SECTIONS = [
 
 const MAX_RULES = 60;
 const MAX_WORDS = 1_200;
-const REVIEW = 'REVIEW.md';
+const EXTENSION = '.md';
 const GENERAL = 'general';
 const EVERYTHING = 'everything';
-const ARCHITECTURE = 'architecture';
 const SKIP = 'Skip';
 const SHORT_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const RULE = /^- \*\*([^*]+)\*\*: \S/;
-const LINK = /\[[^\]]*\]\(([^)]*)\)/g;
+const LINK = /\[[^\]]*\]\([^)]*\)/;
 const HTML = /<[a-z!/?]/i;
 const INVISIBLE = /[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u;
 const FENCE = /^(`{3,}|~{3,})/;
@@ -78,17 +79,18 @@ function readLines(text: string): { lines: Line[]; unclosed: number | null } {
 }
 
 /**
- * Finds text a reader would not see, and code blocks that never end.
+ * Finds links, text a reader would not see, and code blocks that never end.
  *
  * @param file - The file's path, for the problems.
  * @param text - The file's content.
  * @returns The problems.
  */
-function findHiddenText(file: string, text: string): Problem[] {
+function findUnsafeText(file: string, text: string): Problem[] {
   const { lines, unclosed } = readLines(text);
   const problems = lines.flatMap(({ text: content, number, isCode }) => [
     ...(INVISIBLE.test(content.replaceAll('\t', '')) ? [{ file, line: number, message: 'The line has an invisible character.' }] : []),
     ...(!isCode && isHtml(content) ? [{ file, line: number, message: 'HTML is not allowed, since it can hide text.' }] : []),
+    ...(!isCode && LINK.test(removeCodeSpans(content)) ? [{ file, line: number, message: 'A link is not allowed, since each file must be complete.' }] : []),
     ...(!isCode && LINK_DEFINITION.test(content) ? [{ file, line: number, message: 'A link definition is not allowed, since it can hide text.' }] : []),
     ...(isCode && FENCE.test(content) && !PLAIN_FENCE.test(content) ? [{ file, line: number, message: 'A code block may name only its language, since the rest is hidden.' }] : []),
   ]);
@@ -158,92 +160,71 @@ function parseReview(file: string, text: string): Review {
 }
 
 /**
- * Checks that every link names a file in the same folder, and that every detail file is linked.
+ * Checks one file of rules.
  *
- * @param folder - The technology's folder name, for the problems.
- * @param texts - The content of each markdown file, by name.
- * @returns The problems.
+ * @param root - The folder that holds the groups.
+ * @param file - The file's path in that folder.
+ * @returns What it applies to and its problems.
+ * @throws When the file cannot be read.
  */
-function checkLinks(folder: string, texts: Map<string, string>): Problem[] {
-  const problems: Problem[] = [];
-  const linked = new Set<string>();
-  for (const [name, text] of texts) {
-    for (const { text: content, number, isCode } of readLines(text).lines) {
-      if (isCode) continue;
-      for (const [, target = ''] of removeCodeSpans(content).matchAll(LINK)) {
-        if (name === REVIEW) linked.add(target);
-        const message = !/^[\w-]+\.md$/.test(target) ? `The link "${target}" must name a markdown file in the same folder.`
-          : !texts.has(target) ? `The link "${target}" leads nowhere.` : null;
-        if (message) problems.push({ file: `${folder}/${name}`, line: number, message });
-      }
-    }
-  }
-  const unlinked = [...texts.keys()].filter((name) => name !== REVIEW && !linked.has(name));
-  return [...problems, ...unlinked.map((name) => ({ file: `${folder}/${name}`, line: 1, message: `${REVIEW} does not link to this file.` }))];
+async function checkFile(root: string, file: string): Promise<Review> {
+  const text = await readFile(join(root, file), 'utf8');
+  const { appliesTo, problems } = parseReview(file, text);
+  const name = basename(file, EXTENSION);
+  if (!SHORT_NAME.test(name)) problems.push({ file, line: 1, message: 'The file name must be lowercase words joined by hyphens.' });
+  const isWrong = name === GENERAL ? appliesTo.some((target) => target !== EVERYTHING) : appliesTo.includes(EVERYTHING);
+  if (isWrong) problems.push({ file, line: 2, message: `Only "${GENERAL}" applies to "${EVERYTHING}", and it applies to nothing else.` });
+  return { appliesTo, problems: [...findUnsafeText(file, text), ...problems] };
 }
 
 /**
- * Checks one technology's folder.
+ * Lists the rule files in every group.
  *
- * @param root - The folder that holds every technology.
- * @param folder - The technology's folder name.
- * @returns The technologies it applies to and the problems.
- * @throws When a file cannot be read.
+ * @param root - The folder that holds the groups.
+ * @returns The files' paths in that folder, and a problem for anything unexpected.
+ * @throws When a folder cannot be read.
  */
-async function checkTechnology(root: string, folder: string): Promise<Review> {
+async function listFiles(root: string): Promise<{ files: string[]; problems: Problem[] }> {
+  const files: string[] = [];
   const problems: Problem[] = [];
-  const report = (file: string, message: string, line = 1) => problems.push({ file, line, message });
-  if (!SHORT_NAME.test(folder)) report(folder, 'The folder name must be lowercase words joined by hyphens.');
-
-  const texts = new Map<string, string>();
-  for (const entry of await listEntries(join(root, folder))) {
-    if (entry.isFile() && entry.name.endsWith('.md')) texts.set(entry.name, await readFile(join(root, folder, entry.name), 'utf8'));
-    else report(`${folder}/${entry.name}`, 'Only markdown files are allowed here.');
-  }
-  for (const [name, text] of texts) problems.push(...findHiddenText(`${folder}/${name}`, text));
-  problems.push(...checkLinks(folder, texts));
-
-  const text = texts.get(REVIEW);
-  if (text === undefined) {
-    report(`${folder}/${REVIEW}`, 'The file is missing.');
-    return { appliesTo: [], problems };
-  }
-
-  const review = parseReview(`${folder}/${REVIEW}`, text);
-  problems.push(...review.problems);
-  const kinds = folder === ARCHITECTURE ? [...texts].filter(([name]) => name !== REVIEW).map(([name, kind]) => parseReview(`${folder}/${name}`, kind)) : [];
-  problems.push(...kinds.flatMap((kind) => kind.problems));
-  const appliesTo = [review, ...kinds].flatMap((file) => file.appliesTo);
-  const isWrong = folder === GENERAL ? appliesTo.some((name) => name !== EVERYTHING) : appliesTo.includes(EVERYTHING);
-  if (isWrong) {
-    report(`${folder}/${REVIEW}`, `Only "${GENERAL}" applies to "${EVERYTHING}", and it applies to nothing else.`, 2);
-  }
-  return { appliesTo, problems };
-}
-
-/**
- * Checks the format of every technology's rules.
- *
- * @param root - The folder that holds a folder per technology.
- * @returns The problems, or an empty list when all is well.
- * @throws When the folder or a file cannot be read.
- */
-export async function checkCollection(root: string): Promise<Problem[]> {
-  const entries = await listEntries(root);
-  if (!entries.length) return [{ file: '.', line: 1, message: 'There are no rules here.' }];
-  const problems: Problem[] = [];
-  const owners = new Map<string, string>();
-  for (const entry of entries) {
-    if (!entry.isDirectory()) {
-      problems.push({ file: entry.name, line: 1, message: 'Only folders are allowed here, one per technology.' });
+  for (const group of await listEntries(root)) {
+    if (!group.isDirectory() || !GROUPS.includes(group.name)) {
+      problems.push({ file: group.name, line: 1, message: 'Unknown group. CONTRIBUTING.md lists the groups.' });
       continue;
     }
-    const { appliesTo, problems: found } = await checkTechnology(root, entry.name);
+    for (const entry of await listEntries(join(root, group.name))) {
+      const file = `${group.name}/${entry.name}`;
+      if (entry.isFile() && entry.name.endsWith(EXTENSION)) files.push(file);
+      else problems.push({ file, line: 1, message: 'Only markdown files are allowed here.' });
+    }
+  }
+  return { files, problems };
+}
+
+/**
+ * Checks the format of every file of rules.
+ *
+ * @param root - The folder that holds the groups.
+ * @returns The problems, or an empty list when all is well.
+ * @throws When a folder or file cannot be read.
+ */
+export async function checkCollection(root: string): Promise<Problem[]> {
+  const { files, problems } = await listFiles(root);
+  if (!files.length && !problems.length) return [{ file: '.', line: 1, message: 'There are no rules here.' }];
+  const names = new Map<string, string>();
+  const owners = new Map<string, string>();
+  for (const file of files) {
+    const name = basename(file, EXTENSION);
+    const used = names.get(name);
+    if (used) problems.push({ file, line: 1, message: `The name "${name}" is already used by "${used}".` });
+    else names.set(name, file);
+
+    const { appliesTo, problems: found } = await checkFile(root, file);
     problems.push(...found);
-    for (const name of appliesTo) {
-      const owner = owners.get(name.toLowerCase());
-      if (!owner) owners.set(name.toLowerCase(), entry.name);
-      else problems.push({ file: `${entry.name}/${REVIEW}`, line: 2, message: owner === entry.name ? `"${name}" is named twice.` : `"${name}" already has rules in "${owner}".` });
+    for (const target of appliesTo) {
+      const owner = owners.get(target.toLowerCase());
+      if (!owner) owners.set(target.toLowerCase(), file);
+      else problems.push({ file, line: 2, message: owner === file ? `"${target}" is named twice.` : `"${target}" already has rules in "${owner}".` });
     }
   }
   return problems;

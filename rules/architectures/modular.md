@@ -6,6 +6,7 @@ for: modular architecture
 ## Before reporting
 - **what-it-means**: One application, released as a whole, split into modules by business area. Services released separately follow the service-oriented rules.
 - **framework-modules**: A framework's module, such as in NestJS or Django, is not always a business module. Judge the limits the project sets.
+- **new-code-first**: In a project still moving to this architecture, judge the code the change adds, not every old file it touches.
 
 ## Folder structure
 - **by-business-area**: Modules follow business areas, such as `orders` and `billing`, not technical kinds, such as `controllers` and `helpers`.
