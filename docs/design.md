@@ -19,6 +19,9 @@ rules/
   general/      REVIEW.md
   typescript/   REVIEW.md
   nestjs/       REVIEW.md
+  python/       REVIEW.md
+  fastapi/      REVIEW.md
+  django/       REVIEW.md
   php/          REVIEW.md
   laravel/      REVIEW.md
   postgresql/   REVIEW.md
