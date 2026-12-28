@@ -6,7 +6,7 @@ Status: approved, 28 December 2026.
 
 `barium` already detects what a project is built with, but reviews every project with the same short list of checks. This project holds review rules per technology, so a NestJS project with RabbitMQ gets checks that fit it.
 
-**Done when** five technologies have rules, the format checker passes, and someone new can add a technology by following the contributing guide.
+**Done when** the starter technologies have rules, the format checker passes, and someone new can add a technology by following the contributing guide.
 
 **Not in this step:** loading the rules in `barium`, a website, rules from other people's repositories, or measuring with a model how well each rule works.
 
@@ -19,6 +19,8 @@ rules/
   general/      REVIEW.md
   typescript/   REVIEW.md
   nestjs/       REVIEW.md
+  php/          REVIEW.md
+  laravel/      REVIEW.md
   postgresql/   REVIEW.md
   rabbitmq/     REVIEW.md
 src/            the format checker

@@ -11,6 +11,8 @@ Code review rules for languages, frameworks, databases and queues, written for t
 | [general](rules/general/REVIEW.md) | Every project | [Google's review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html), [OWASP cheat sheets](https://cheatsheetseries.owasp.org/) |
 | [typescript](rules/typescript/REVIEW.md) | TypeScript | [TypeScript handbook](https://www.typescriptlang.org/docs/handbook/intro.html) and its [do's and don'ts](https://www.typescriptlang.org/docs/handbook/declaration-files/do-s-and-don-ts.html). It sets no naming style, so [Google's TypeScript guide](https://google.github.io/styleguide/tsguide.html) fills that in |
 | [nestjs](rules/nestjs/REVIEW.md) | NestJS | [NestJS documentation](https://docs.nestjs.com/first-steps) and the files `nest g resource` [creates](https://docs.nestjs.com/recipes/crud-generator) |
+| [php](rules/php/REVIEW.md) | PHP | [PSR-1](https://www.php-fig.org/psr/psr-1/), [PSR-4](https://www.php-fig.org/psr/psr-4/), [PER Coding Style](https://www.php-fig.org/per/coding-style/) and the [PHP manual](https://www.php.net/manual/en/) |
+| [laravel](rules/laravel/REVIEW.md) | Laravel | [Laravel documentation](https://laravel.com/docs/13.x/structure) and the files `php artisan make:` creates |
 | [postgresql](rules/postgresql/REVIEW.md) | PostgreSQL | [PostgreSQL documentation](https://www.postgresql.org/docs/current/) and the wiki's [Don't Do This](https://wiki.postgresql.org/wiki/Don't_Do_This) |
 | [rabbitmq](rules/rabbitmq/REVIEW.md) | RabbitMQ | RabbitMQ's [production](https://www.rabbitmq.com/docs/production-checklist) and [reliability](https://www.rabbitmq.com/docs/reliability) guides |
 
