@@ -112,6 +112,10 @@ off: [sql/index-foreign-keys]
 
 Your project's rules and written standards win over the shared ones. List an architecture before a framework: `barium` sends at most 6,000 words of rules, in the order of `add`, and leaves out whole files that do not fit.
 
+## Releases
+
+Each [release](https://github.com/bariumlabs/barium-rules/releases) holds every rule in one file, `rules.json`, with its version, its commit and a checksum. Use a release rather than `main`, which changes with every merge.
+
 ## Check the format
 
 You need Node 22.19 or later.
