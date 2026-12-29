@@ -122,6 +122,32 @@ npm test
 npm run typecheck
 ```
 
+## Release
+
+Merging does not reach anyone. A maintainer publishes a version when `main` is ready:
+
+1. Set the version in a pull request, and merge it:
+
+   ```bash
+   npm version 0.0.2 --no-git-tag-version
+   ```
+
+2. Tag that commit on `main`:
+
+   ```bash
+   git tag v0.0.2
+   ```
+
+3. Push the tag:
+
+   ```bash
+   git push origin v0.0.2
+   ```
+
+GitHub checks everything again and publishes a release with two files: `rules.json`, which holds every rule with the version and commit, and `rules.json.sha256`, its checksum. A tag that differs from the version in `package.json`, or is not on `main`, publishes nothing. Never move or reuse a tag.
+
+Raise `format` in `src/release.ts` when a reader written for the old layout could not read the new one.
+
 ## Review
 
 A maintainer reads every rule change, because a bad rule could tell the reviewer to ignore a real problem. "Skip" rules get the most care.

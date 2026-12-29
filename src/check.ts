@@ -31,8 +31,8 @@ export const AUDIT_SECTIONS = ['Steps', 'Commands', 'Folder structure', 'Naming'
 
 const MAX_RULES = 60;
 const MAX_WORDS = 1_200;
-const REVIEW = 'REVIEW.md';
-const AUDIT = 'AUDIT.md';
+export const REVIEW = 'REVIEW.md';
+export const AUDIT = 'AUDIT.md';
 const GENERAL = 'general';
 const EVERYTHING = 'everything';
 const SKIP = 'Skip';
