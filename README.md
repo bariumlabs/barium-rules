@@ -2,7 +2,7 @@
 
 Code review rules for backends, frontends, languages, frameworks, databases, tools and architectures, written for the `barium` review agent. They are plain markdown, so other review tools and people can use them too.
 
-**Status:** first version. The next release of `barium` uses the rules that a project's `REVIEW.md` adds.
+**Status:** first version. `barium` downloads the latest release when it reviews a project whose `REVIEW.md` adds some of these rules.
 
 ## Rules
 
@@ -96,6 +96,7 @@ To add some, put a `REVIEW.md` at the root of your project:
 ---
 add: [hexagonal, sql, rabbitmq]
 off: [sql/index-foreign-keys]
+rules: 0.0.1
 ---
 # Our project
 
@@ -108,6 +109,7 @@ off: [sql/index-foreign-keys]
 
 - `add` names the folders to use, without the group.
 - `off` turns off single rules from those, as `folder/rule-id`.
+- `rules` keeps your project on one release. Leave it out to always use the latest.
 - A rule named `folder/rule-id` replaces that shared rule. Any other name adds a rule of your own.
 
 Your project's rules and written standards win over the shared ones. List an architecture before a framework: `barium` sends at most 6,000 words of rules, in the order of `add`, and leaves out whole files that do not fit.
